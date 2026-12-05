@@ -1,9 +1,9 @@
 [project]
-site_name = "Cookiecutter PyPackage"
-site_url = "https://audreyfeldroy.github.io/cookiecutter-pypackage/"
+site_name = "PyPkg Factory"
+site_url = "https://mtouzot.github.io/pypkg-factory/"
 site_description = "Cookiecutter template for a Python package"
-repo_url = "https://github.com/audreyfeldroy/cookiecutter-pypackage"
-repo_name = "audreyfeldroy/cookiecutter-pypackage"
+repo_url = "https://github.com/mtouzot/pypkg-factory"
+repo_name = "mtouzot/pypkg-factory"
 
 nav = [
   { "Home" = "index.md" },

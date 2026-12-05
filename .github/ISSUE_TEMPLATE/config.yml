@@ -1,8 +1,5 @@
-blank_issues_enabled: true
+blank_issues_enabled: false
 contact_links:
-  - name: Discord
-    url: https://discord.gg/PWXJr3upUE
-    about: For questions and discussion.
   - name: Documentation
-    url: https://audreyfeldroy.github.io/cookiecutter-pypackage/
+    url: https://mtouzot.github.io/pypkg-factory/
     about: Tutorial, prompts reference, and troubleshooting.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Post-generation hooks for cookiecutter-pypackage."""
+"""Post-generation hooks for pypkg-factory."""
 
 import json
 import os
@@ -23,7 +23,7 @@ DESCRIPTION = json.loads(
 """.strip()
 )
 
-GITHUB_SETUP_ENV = "COOKIECUTTER_PYPACKAGE_GITHUB"
+GITHUB_SETUP_ENV = "PYPKG_FACTORY_GITHUB"
 GITHUB_SETUP_MODES = {"ask", "skip", "private", "public"}
 GITHUB_HOST = "github.com"
 DOCS_DEPLOYMENT_VARIABLE = "DOCS_DEPLOYMENT_ENABLED"
@@ -356,7 +356,7 @@ IMPORT_NAME = json.loads(
 )
 
 COMMIT_MESSAGE = f"""\
-https://github.com/audreyfeldroy/cookiecutter-pypackage scaffolding
+https://github.com/mtouzot/pypkg-factory scaffolding
 
 - src/{IMPORT_NAME} package with __init__, __main__, cli, utils, py.typed
 - tests/test_{IMPORT_NAME}.py

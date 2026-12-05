@@ -1,11 +1,11 @@
 """
-Cookiecutter PyPackage Development Watcher
+PyPkg Factory Development Watcher
 
 This script watches for changes in the template directory and
 automatically regenerates python_boilerplate/ when changes are detected.
 
 Usage:
-    1. Run this script from the cookiecutter-pypackage repo root directory
+    1. Run this script from the pypkg-factory repo root directory
     2. Make changes to files in {{cookiecutter.package_name}}/
     3. The script will automatically regenerate python_boilerplate/ with your changes
     4. Press Ctrl+C to stop watching

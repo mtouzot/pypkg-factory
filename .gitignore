@@ -203,8 +203,8 @@ __marimo__/
 .streamlit/secrets.toml
 
 
-######### Added custom Cookiecutter PyPackage generated dirs here
+######### Added custom PyPkg Factory generated dirs here
 output/
 python_boilerplate/
-cookiecutter-pypackage-env/
+pypkg-factory-env/
 python-boilerplate/

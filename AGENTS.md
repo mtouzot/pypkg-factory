@@ -12,7 +12,7 @@ When you fix or change something in the generated project template, check whethe
 
 ## Merging community PRs
 
-- Before merging, study the PR carefully with BDFL Audrey and give her your thoughts. Only merge after human approval.
+- Before merging, study the PR carefully with BDFL Martin and give her your thoughts. Only merge after human approval.
 - When merging a PR from an external contributor, leave a comment thanking them after the merge is complete. Not before.
 - If a PR needs rebasing, check out the branch, rebase, and push back to the contributor's fork so the PR shows green on GitHub.
 - If the contributor's fork is archived or inaccessible, open a new PR from origin with the rebased branch. Credit the original author (preserve their commit authorship) and explain in the PR body and a comment on the original PR why a new one was needed.

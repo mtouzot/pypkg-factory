@@ -16,7 +16,7 @@ body:
       label: Steps to reproduce
       description: Minimal steps to trigger the bug.
       placeholder: |
-        1. Run `uvx cookiecutter-pypackage`
+        1. Run `uvx pypkg-factory`
         2. Choose `...`
         3. See error
     validations:

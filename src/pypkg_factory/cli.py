@@ -1,14 +1,14 @@
-"""CLI for cookiecutter-pypackage.
+"""CLI for pypkg-factory.
 
 Usage:
-    uvx cookiecutter-pypackage
-    uvx cookiecutter-pypackage --no-input
-    uvx cookiecutter-pypackage --list-variables
-    uvx cookiecutter-pypackage --github private
-    uvx cookiecutter-pypackage --no-input --github private
-    uvx cookiecutter-pypackage -o /path/to/output
-    uvx cookiecutter-pypackage full_name="Audrey M. Roy Greenfeld" github_username=audreyfeldroy
-    uvx cookiecutter-pypackage --no-input full_name="Audrey M. Roy Greenfeld" email="audreyfeldroy@example.com"
+    uvx pypkg-factory
+    uvx pypkg-factory --no-input
+    uvx pypkg-factory --list-variables
+    uvx pypkg-factory --github private
+    uvx pypkg-factory --no-input --github private
+    uvx pypkg-factory -o /path/to/output
+    uvx pypkg-factory full_name="Martin TOUZOT" github_username=mtouzot
+    uvx pypkg-factory --no-input full_name="Martin TOUZOT" email="mtouzot@example.com"
 """
 
 import json
@@ -20,7 +20,7 @@ import typer
 from cookiecutter.exceptions import FailedHookException
 from cookiecutter.main import cookiecutter
 
-GITHUB_SETUP_ENV = "COOKIECUTTER_PYPACKAGE_GITHUB"
+GITHUB_SETUP_ENV = "PYPKG_FACTORY_GITHUB"
 
 
 class GitHubSetupMode(StrEnum):
@@ -33,7 +33,7 @@ class GitHubSetupMode(StrEnum):
 
 
 app = typer.Typer(
-    help="Generate a Python package from the cookiecutter-pypackage template.",
+    help="Generate a Python package from the pypkg-factory template.",
     add_completion=False,
 )
 
@@ -65,10 +65,10 @@ def main(
         help="GitHub setup: ask, skip, private, or public",
     ),
 ) -> None:
-    """Generate a new Python package from the cookiecutter-pypackage template.
+    """Generate a new Python package from the pypkg-factory template.
 
     You can pass extra key=value pairs to override template variables:
-        uvx cookiecutter-pypackage full_name="Audrey M. Roy Greenfeld" github_username=audreyfeldroy
+        uvx pypkg-factory full_name="Martin TOUZOT" github_username=mtouzot
     """
     template_dir = _find_template_dir()
 

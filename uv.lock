@@ -179,73 +179,6 @@ wheels = [
 ]
 
 [[package]]
-name = "cookiecutter-pypackage"
-version = "0.5.0"
-source = { editable = "." }
-dependencies = [
-    { name = "alabaster" },
-    { name = "cookiecutter" },
-    { name = "typer" },
-    { name = "watchdog" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "coverage" },
-    { name = "ipdb" },
-    { name = "pytest" },
-    { name = "pytest-cookies" },
-    { name = "ruff" },
-    { name = "rust-just" },
-    { name = "ty" },
-]
-docs = [
-    { name = "zensical" },
-]
-lint = [
-    { name = "ruff" },
-]
-test = [
-    { name = "coverage" },
-    { name = "ipdb" },
-    { name = "pytest" },
-    { name = "pytest-cookies" },
-    { name = "ty" },
-]
-tools = [
-    { name = "rust-just" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "alabaster", specifier = ">=1.0.0" },
-    { name = "cookiecutter", specifier = ">=2.6.0" },
-    { name = "typer", specifier = ">=0.16.0" },
-    { name = "watchdog", specifier = ">=6.0.0" },
-]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "coverage" },
-    { name = "ipdb" },
-    { name = "pytest" },
-    { name = "pytest-cookies" },
-    { name = "ruff" },
-    { name = "rust-just", specifier = ">=1.42.4" },
-    { name = "ty" },
-]
-docs = [{ name = "zensical" }]
-lint = [{ name = "ruff" }]
-test = [
-    { name = "coverage" },
-    { name = "ipdb" },
-    { name = "pytest" },
-    { name = "pytest-cookies" },
-    { name = "ty" },
-]
-tools = [{ name = "rust-just", specifier = ">=1.42.4" }]
-
-[[package]]
 name = "coverage"
 version = "7.17.5"
 source = { registry = "https://pypi.org/simple" }
@@ -790,6 +723,73 @@ sdist = { url = "https://files.pythonhosted.org/packages/21/a9/5f0c535ba3b08fe09
 wheels = [
     { url = "https://files.pythonhosted.org/packages/d6/54/da572c98c0b77626a91b5d3b89f0231d8bff5125c225420908632f8b342d/pymdown_extensions-11.0.1-py3-none-any.whl", hash = "sha256:db3943a62bab7e03af1364f0c4083e64b91fb097675a4b6cceccfbe9a77e5eb2", size = 269455, upload-time = "2026-07-02T17:59:21.271Z" },
 ]
+
+[[package]]
+name = "pypkg-factory"
+version = "0.1.0"
+source = { editable = "." }
+dependencies = [
+    { name = "alabaster" },
+    { name = "cookiecutter" },
+    { name = "typer" },
+    { name = "watchdog" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "coverage" },
+    { name = "ipdb" },
+    { name = "pytest" },
+    { name = "pytest-cookies" },
+    { name = "ruff" },
+    { name = "rust-just" },
+    { name = "ty" },
+]
+docs = [
+    { name = "zensical" },
+]
+lint = [
+    { name = "ruff" },
+]
+test = [
+    { name = "coverage" },
+    { name = "ipdb" },
+    { name = "pytest" },
+    { name = "pytest-cookies" },
+    { name = "ty" },
+]
+tools = [
+    { name = "rust-just" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "alabaster", specifier = ">=1.0.0" },
+    { name = "cookiecutter", specifier = ">=2.6.0" },
+    { name = "typer", specifier = ">=0.16.0" },
+    { name = "watchdog", specifier = ">=6.0.0" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "coverage" },
+    { name = "ipdb" },
+    { name = "pytest" },
+    { name = "pytest-cookies" },
+    { name = "ruff" },
+    { name = "rust-just", specifier = ">=1.42.4" },
+    { name = "ty" },
+]
+docs = [{ name = "zensical" }]
+lint = [{ name = "ruff" }]
+test = [
+    { name = "coverage" },
+    { name = "ipdb" },
+    { name = "pytest" },
+    { name = "pytest-cookies" },
+    { name = "ty" },
+]
+tools = [{ name = "rust-just", specifier = ">=1.42.4" }]
 
 [[package]]
 name = "pytest"

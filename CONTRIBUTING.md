@@ -8,7 +8,7 @@ You can contribute in many ways:
 
 ### Report Bugs
 
-Report bugs at https://github.com/audreyfeldroy/cookiecutter-pypackage/issues
+Report bugs at https://github.com/mtouzot/pypkg-factory/issues
 
 If you are reporting a bug, please include:
 
@@ -26,11 +26,11 @@ Look through the GitHub issues for features. Anything tagged with "enhancement" 
 
 ### Write Documentation
 
-Cookiecutter PyPackage could always use more documentation, whether as part of the official docs, in docstrings, or even on the web in blog posts, articles, and such.
+PyPkg Factory could always use more documentation, whether as part of the official docs, in docstrings, or even on the web in blog posts, articles, and such.
 
 ### Submit Feedback
 
-The best way to send feedback is to file an issue at https://github.com/audreyfeldroy/cookiecutter-pypackage/issues.
+The best way to send feedback is to file an issue at https://github.com/mtouzot/pypkg-factory/issues.
 
 If you are proposing a new feature:
 
@@ -40,19 +40,19 @@ If you are proposing a new feature:
 
 ## Get Started!
 
-Ready to contribute? Here's how to set up `cookiecutter-pypackage` for local development. Please note this documentation assumes you already have [uv](https://docs.astral.sh/uv/) and [just](https://github.com/casey/just) installed.
+Ready to contribute? Here's how to set up `pypkg-factory` for local development. Please note this documentation assumes you already have [uv](https://docs.astral.sh/uv/) and [just](https://github.com/casey/just) installed.
 
-1. Fork the `cookiecutter-pypackage` repo on GitHub.
+1. Fork the `pypkg-factory` repo on GitHub.
 2. Clone your fork locally:
 
    ```sh
-   git clone git@github.com:your_name_here/cookiecutter-pypackage.git
+   git clone git@github.com:your_name_here/pypkg-factory.git
    ```
 
 3. Create a virtualenv and install dependencies into it:
 
    ```sh
-   cd cookiecutter-pypackage/
+   cd pypkg-factory/
    uv venv
    source .venv/bin/activate
    uv sync

@@ -1,4 +1,4 @@
-"""Tests for the cookiecutter-pypackage CLI.
+"""Tests for the pypkg-factory CLI.
 
 These tests cover locating the bundled template, listing variables, and
 forwarding extra_context values when generating projects.
@@ -10,19 +10,19 @@ from pathlib import Path
 
 from typer.testing import CliRunner
 
-from cookiecutter_pypackage import cli
+from pypkg_factory import cli
 
 
 def test_readme_direct_cookiecutter_command_keeps_failed_projects():
     """The documented fallback preserves output when a hook fails."""
     readme = (Path(__file__).parents[1] / "README.md").read_text(encoding="utf-8")
 
-    assert ("cookiecutter --keep-project-on-failure gh:audreyfeldroy/cookiecutter-pypackage") in readme
+    assert ("cookiecutter --keep-project-on-failure gh:mtouzot/pypkg-factory") in readme
 
 
 def test_find_template_dir_in_source_checkout(monkeypatch, tmp_path):
     """Use the repository root when the CLI is running from src/."""
-    module_path = tmp_path / "src" / "cookiecutter_pypackage" / "cli.py"
+    module_path = tmp_path / "src" / "pypkg_factory" / "cli.py"
     module_path.parent.mkdir(parents=True)
     (tmp_path / "cookiecutter.json").write_text("{}", encoding="utf-8")
     monkeypatch.setattr(cli, "__file__", str(module_path))
@@ -32,7 +32,7 @@ def test_find_template_dir_in_source_checkout(monkeypatch, tmp_path):
 
 def test_find_template_dir_in_installed_package(monkeypatch, tmp_path):
     """Use package data when the CLI is installed from a wheel."""
-    package_dir = tmp_path / "site-packages" / "cookiecutter_pypackage"
+    package_dir = tmp_path / "site-packages" / "pypkg_factory"
     template_dir = package_dir / "template"
     template_dir.mkdir(parents=True)
     (template_dir / "cookiecutter.json").write_text("{}", encoding="utf-8")
@@ -140,8 +140,8 @@ def test_extra_context_multiple_values(cookies):
     result = cookies.bake(
         extra_context={
             "package_name": "my-package",
-            "full_name": "Audrey M. Roy Greenfeld",
-            "email": "audreyfeldroy@example.com",
+            "full_name": "Martin TOUZOT",
+            "email": "mtouzot@example.com",
         },
     )
     assert result.exit_code == 0
@@ -150,8 +150,8 @@ def test_extra_context_multiple_values(cookies):
     # Verify values in pyproject.toml
     content = (result.project_path / "pyproject.toml").read_text()
     assert 'name = "my-package"' in content
-    assert "Audrey M. Roy Greenfeld" in content
-    assert "audreyfeldroy@example.com" in content
+    assert "Martin TOUZOT" in content
+    assert "mtouzot@example.com" in content
 
 
 def test_extra_context_with_equals_in_value(cookies):

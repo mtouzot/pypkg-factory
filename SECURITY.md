@@ -2,7 +2,7 @@
 
 ## Reporting a Vulnerability
 
-If you find a security vulnerability in Cookiecutter PyPackage, please report it through [GitHub's private vulnerability reporting](https://github.com/audreyfeldroy/cookiecutter-pypackage/security/advisories/new). This keeps the details private while we work on a fix.
+If you find a security vulnerability in PyPkg Factory, please report it through [GitHub's private vulnerability reporting](https://github.com/mtouzot/pypkg-factory/security/advisories/new). This keeps the details private while we work on a fix.
 
 Please include:
 
@@ -17,7 +17,7 @@ This project has two layers, and vulnerabilities can exist in either:
 **The template itself** (this repo):
 - Hooks that execute during project generation (`hooks/`)
 - Dependencies pulled in by the template tooling
-- The CLI (`cookiecutter-pypackage` command)
+- The CLI (`pypkg-factory` command)
 
 **Generated projects** (what you get after baking):
 - Default dependency versions that ship with known vulnerabilities
