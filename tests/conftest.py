@@ -3,6 +3,6 @@ import pytest
 
 @pytest.fixture
 def cookies(cookies, monkeypatch):
-    """Génère les projets sans configurer GitHub (le hook ne doit jamais poser de question)."""
+    """Bake projects without setting up GitHub (the hook must never prompt)."""
     monkeypatch.setenv("PYPKG_FACTORY_GITHUB", "skip")
     return cookies

@@ -30,6 +30,7 @@ dev = [
     { include-group = "lint" },
     { include-group = "test" },
     { include-group = "typecheck" },
+    { include-group = "tools" },
 ]
 lint = [
     "ruff",
@@ -40,6 +41,10 @@ test = [
 ]
 typecheck = [
     "ty",
+]
+tools = [
+    "commitizen",
+    "pre-commit",
 ]
 docs = [
     "zensical",
@@ -101,6 +106,10 @@ exclude_also = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.commitizen]
+name = "cz_conventional_commits"
+tag_format = "v$version"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/{{ cookiecutter.import_name }}"]
