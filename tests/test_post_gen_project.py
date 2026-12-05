@@ -77,7 +77,7 @@ def test_declining_setup_has_no_git_or_github_side_effects(hook, monkeypatch, ca
 
 def test_visibility_reprompts_and_defaults_to_private(hook, monkeypatch, capsys):
     """Invalid visibility cannot accidentally create a public repository."""
-    answers = iter(["yes", "privte", "", "", "yes"])
+    answers = iter(["yes", "private", "", "", "yes"])
     monkeypatch.setattr(hook.os, "isatty", lambda _: True)
     monkeypatch.setattr("builtins.input", lambda _: next(answers))
     commands = []

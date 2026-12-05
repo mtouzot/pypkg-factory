@@ -3,7 +3,7 @@ list:
     @just --list
 
 # Generate project using defaults
-bake BAKE_OPTIONS="--no-input":  
+bake BAKE_OPTIONS="--no-input":
     cookiecutter {{BAKE_OPTIONS}} . --overwrite-if-exists
 
 # Watch template for changes and rebake automatically
