@@ -73,6 +73,14 @@ exclude = [
     "*cookiecutter.package_name*",
 ]
 
+[tool.typos.files]
+extend-exclude = [
+    "{{cookiecutter.package_name}}/",
+]
+
+[tool.typos.default.extend-words]
+alls = "alls"      # alls-green, name of a GitHub Action
+
 [tool.coverage.run]
 branch = true
 parallel = true
@@ -86,6 +94,10 @@ skip_covered = true
 testpaths = [
     "tests",
 ]
+
+[tool.commitizen]
+name = "cz_conventional_commits"
+tag_format = "v$version"
 
 [dependency-groups]
 dev = [
@@ -104,6 +116,7 @@ test = [
     "ipdb",
 ]
 tools = [
+    "commitizen>=4.20.1",
     "rust-just>=1.42.4",
 ]
 docs = [
