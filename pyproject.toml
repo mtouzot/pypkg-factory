@@ -3,14 +3,15 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "cookiecutter-pypackage"
-version = "0.5.0"
+name = "pypkg-factory"
+version = "0.1.0"
 description = "Cookiecutter template for a Python package"
 readme = "README.md"
 requires-python = ">=3.12"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
-    { name = "Audrey M. Roy Greenfeld", email = "audrey@feldroy.com" }
+    { name = "Martin TOUZOT", email = "mtouzot@proton.me" }
 ]
 keywords = ["cookiecutter", "template", "package"]
 classifiers = [
@@ -36,14 +37,14 @@ dependencies = [
 
 
 [project.scripts]
-cookiecutter-pypackage = "cookiecutter_pypackage.cli:app"
+pypkg-factory = "pypkg_factory.cli:app"
 
 [project.urls]
-homepage = "https://github.com/audreyfeldroy/cookiecutter-pypackage"
-changelog = "https://github.com/audreyfeldroy/cookiecutter-pypackage/releases"
-documentation = "https://audreyfeldroy.github.io/cookiecutter-pypackage/"
-issues = "https://github.com/audreyfeldroy/cookiecutter-pypackage/issues"
-security = "https://github.com/audreyfeldroy/cookiecutter-pypackage/security/policy"
+homepage = "https://github.com/mtouzot/pypkg-factory"
+changelog = "https://github.com/mtouzot/pypkg-factory/releases"
+documentation = "https://mtouzot.github.io/pypkg-factory/"
+issues = "https://github.com/mtouzot/pypkg-factory/issues"
+security = "https://github.com/mtouzot/pypkg-factory/security/policy"
 
 [tool.ruff]
 line-length = 120
@@ -118,9 +119,9 @@ include = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/cookiecutter_pypackage"]
+packages = ["src/pypkg_factory"]
 
 [tool.hatch.build.targets.wheel.force-include]
-"cookiecutter.json" = "cookiecutter_pypackage/template/cookiecutter.json"
-"hooks" = "cookiecutter_pypackage/template/hooks"
-"{{cookiecutter.package_name}}" = "cookiecutter_pypackage/template/{{cookiecutter.package_name}}"
+"cookiecutter.json" = "pypkg_factory/template/cookiecutter.json"
+"hooks" = "pypkg_factory/template/hooks"
+"{{cookiecutter.package_name}}" = "pypkg_factory/template/{{cookiecutter.package_name}}"

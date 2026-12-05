@@ -1,6 +1,6 @@
 # Troubleshooting
 
-> **Note:** Can you help improve this file? [Edit this file](https://github.com/audreyfeldroy/cookiecutter-pypackage/blob/main/docs/troubleshooting.md) and submit a pull request with your improvements!
+> **Note:** Can you help improve this file? [Edit this file](https://github.com/mtouzot/pypkg-factory/blob/main/docs/troubleshooting.md) and submit a pull request with your improvements!
 
 ## `just: command not found`
 

@@ -1,9 +1,9 @@
-# Cookiecutter PyPackage
+# PyPkg Factory
 
 I built this template to give you everything a Python package needs, ready to go from the moment you generate it.
 
 ```bash
-uvx cookiecutter-pypackage
+uvx pypkg-factory
 ```
 
 Answer a few [prompts](prompts.md) and you'll have a complete project: source code with a CLI, a test suite, a documentation site, and CI/CD that handles linting, type checking, testing, and publishing to PyPI.

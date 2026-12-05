@@ -15,7 +15,7 @@ By the end of this tutorial, you'll have a Python package with a working CLI, a 
 ## Step 1: Generate your package
 
 ```bash
-uvx cookiecutter-pypackage
+uvx pypkg-factory
 ```
 
 You'll be prompted for some values. See [Prompts](prompts.md) for details on each one.
@@ -88,7 +88,7 @@ first push; local docs preview and builds still work.
 For non-interactive automation, make the opt-in explicit:
 
 ```bash
-uvx cookiecutter-pypackage --no-input --github private \
+uvx pypkg-factory --no-input --github private \
     full_name="Your Name" \
     email="you@example.com" \
     github_username=yourhandle \

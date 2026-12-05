@@ -6,9 +6,9 @@ def test_readme_created_by_without_website(cookies):
     result = cookies.bake(
         extra_context={
             "package_name": "attr-test",
-            "full_name": "Audrey M. Roy Greenfeld",
-            "github_username": "audreyfeldroy",
-            "pypi_username": "audreyfeldroy",
+            "full_name": "Martin TOUZOT",
+            "github_username": "mtouzot",
+            "pypi_username": "mtouzot",
             "author_website": "",
         },
     )
@@ -16,17 +16,17 @@ def test_readme_created_by_without_website(cookies):
     readme = (result.project_path / "README.md").read_text()
 
     # Name links to GitHub when no website provided
-    assert "[Audrey M. Roy Greenfeld](https://github.com/audreyfeldroy)" in readme
+    assert "[Martin TOUZOT](https://github.com/mtouzot)" in readme
 
     # GitHub repo link in navigation line
-    assert "[GitHub](https://github.com/audreyfeldroy/attr-test/)" in readme
+    assert "[GitHub](https://github.com/mtouzot/attr-test/)" in readme
 
     # GitHub profile should NOT appear in Created by (name already links there)
     created_by = [line for line in readme.splitlines() if "Created by" in line][0]
-    assert "[@audreyfeldroy](https://github.com/audreyfeldroy)" not in created_by
+    assert "[@mtouzot](https://github.com/mtouzot)" not in created_by
 
     # PyPI profile appears in Created by line
-    assert "[@audreyfeldroy](https://pypi.org/user/audreyfeldroy/)" in created_by
+    assert "[@mtouzot](https://pypi.org/user/mtouzot/)" in created_by
 
 
 def test_readme_created_by_with_website(cookies):
@@ -34,8 +34,8 @@ def test_readme_created_by_with_website(cookies):
     result = cookies.bake(
         extra_context={
             "package_name": "attr-test-site",
-            "full_name": "Audrey M. Roy Greenfeld",
-            "github_username": "audreyfeldroy",
+            "full_name": "Martin TOUZOT",
+            "github_username": "mtouzot",
             "author_website": "https://audrey.feldroy.com",
         },
     )
@@ -43,11 +43,11 @@ def test_readme_created_by_with_website(cookies):
     readme = (result.project_path / "README.md").read_text()
 
     # Name links to the website
-    assert "[Audrey M. Roy Greenfeld](https://audrey.feldroy.com)" in readme
+    assert "[Martin TOUZOT](https://audrey.feldroy.com)" in readme
 
     # GitHub profile appears in Created by line (separate from the repo link bullet)
     created_by = [line for line in readme.splitlines() if "Created by" in line][0]
-    assert "[@audreyfeldroy](https://github.com/audreyfeldroy)" in created_by
+    assert "[@mtouzot](https://github.com/mtouzot)" in created_by
 
 
 def test_readme_no_duplicate_links(cookies):
@@ -55,8 +55,8 @@ def test_readme_no_duplicate_links(cookies):
     result = cookies.bake(
         extra_context={
             "package_name": "dedup-test",
-            "full_name": "Audrey M. Roy Greenfeld",
-            "github_username": "audreyfeldroy",
+            "full_name": "Martin TOUZOT",
+            "github_username": "mtouzot",
         },
     )
     assert result.exit_code == 0
@@ -67,5 +67,5 @@ def test_readme_no_duplicate_links(cookies):
     author_section = "\n".join(lines[author_idx:])
 
     # Author section has the prose line but no link bullets
-    assert "Audrey M. Roy Greenfeld" in author_section
+    assert "Martin TOUZOT" in author_section
     assert "* " not in author_section.split("Built with")[0].split("## Author")[1]

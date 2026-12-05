@@ -4,7 +4,7 @@ These are the changes that will go out in the next release.
 
 ## Added
 
-{{ cookiecutter.project_name }} started out as a project generated from [Cookiecutter PyPackage](https://github.com/audreyfeldroy/cookiecutter-pypackage) containing:
+{{ cookiecutter.project_name }} started out as a project generated from [PyPkg Factory](https://github.com/mtouzot/pypkg-factory) containing:
 
 - Initial scaffold for {{ cookiecutter.project_name }}.
 - `src/{{ cookiecutter.import_name }}/` package with CLI (Typer + Rich), py.typed marker

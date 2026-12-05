@@ -1,13 +1,17 @@
-# Cookiecutter PyPackage
+# PyPkg Factory
 
-[![PyPI version](https://img.shields.io/pypi/v/cookiecutter-pypackage.svg)](https://pypi.org/project/cookiecutter-pypackage/)
-[![PyPI downloads](https://static.pepy.tech/badge/cookiecutter-pypackage/month)](https://pepy.tech/projects/cookiecutter-pypackage)
+[![PyPI version](https://img.shields.io/pypi/v/pypkg-factory.svg)](https://pypi.org/project/pypkg-factory/)
+[![PyPI downloads](https://static.pepy.tech/badge/pypkg-factory/month)](https://pepy.tech/projects/pypkg-factory)
 
 [Cookiecutter](https://github.com/cookiecutter/cookiecutter) template for a Python package with production-ready CI and automated PyPI publishing.
 
-* [GitHub](https://github.com/audreyfeldroy/cookiecutter-pypackage/) | [PyPI](https://pypi.org/project/cookiecutter-pypackage/) | [Documentation](https://audreyfeldroy.github.io/cookiecutter-pypackage/)
-* Created by [Audrey M. Roy Greenfeld](https://audrey.feldroy.com/) | GitHub [@audreyfeldroy](https://github.com/audreyfeldroy) | PyPI [@audreyr](https://pypi.org/user/audreyr/)
+* [GitHub](https://github.com/mtouzot/pypkg-factory/) | [PyPI](https://pypi.org/project/pypkg-factory/) | [Documentation](https://mtouzot.github.io/pypkg-factory/)
+* Created by [Martin TOUZOT](https://mtouzot.github.io/) | GitHub [@mtouzot](https://github.com/mtouzot) | PyPI [@audreyr](https://pypi.org/user/audreyr/)
 * MIT License
+
+## Credits
+
+PyPkg Factory is a fork from [Cookiecutter PyPackage](https://github.com/audreyfeldroy/cookiecutter-pypackage) by [Audrey M. Roy Greenfeld](https://audrey.feldroy.com/q)
 
 ## What you get
 
@@ -23,7 +27,7 @@
 | CLI framework | [Typer](https://typer.tiangolo.com/) | Entry point + `__main__.py` included |
 | Docs | [Zensical](https://zensical.org/) + [mkdocstrings](https://mkdocstrings.github.io/) | GitHub Pages deployment, API docs from docstrings |
 
-### CI/CD (GitHub Actions, [security-hardened](https://audreyfeldroy.github.io/cookiecutter-pypackage/github_actions/))
+### CI/CD (GitHub Actions, [security-hardened](https://mtouzot.github.io/pypkg-factory/github_actions/))
 
 | Workflow | Trigger | What happens |
 |---|---|---|
@@ -39,12 +43,12 @@ All actions pinned by SHA, minimal permissions, no persisted credentials.
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then:
 
 ```bash
-uvx cookiecutter-pypackage
+uvx pypkg-factory
 ```
 
 You'll be prompted for your package name, GitHub username, and a few other
-values ([full list](https://audreyfeldroy.github.io/cookiecutter-pypackage/prompts/)).
-Follow the [tutorial](https://audreyfeldroy.github.io/cookiecutter-pypackage/tutorial/)
+values ([full list](https://mtouzot.github.io/pypkg-factory/prompts/)).
+Follow the [tutorial](https://mtouzot.github.io/pypkg-factory/tutorial/)
 to generate, verify, and release your package.
 
 <details>
@@ -54,7 +58,7 @@ to generate, verify, and release your package.
 uv venv
 source .venv/bin/activate
 uv pip install cookiecutter
-cookiecutter --keep-project-on-failure gh:audreyfeldroy/cookiecutter-pypackage
+cookiecutter --keep-project-on-failure gh:mtouzot/pypkg-factory
 ```
 
 </details>
@@ -65,41 +69,29 @@ Pass `key=value` arguments to prefill prompts, or add `--no-input` for
 automation:
 
 ```bash
-uvx cookiecutter-pypackage full_name="Your Name"
+uvx pypkg-factory full_name="Your Name"
 ```
 
-See [Template prompts and command-line options](https://audreyfeldroy.github.io/cookiecutter-pypackage/prompts/)
+See [Template prompts and command-line options](https://mtouzot.github.io/pypkg-factory/prompts/)
 for all variables, defaults, and automation options.
 
 ## Documentation
 
-**[audreyfeldroy.github.io/cookiecutter-pypackage](https://audreyfeldroy.github.io/cookiecutter-pypackage/)**
+**[mtouzot.github.io/pypkg-factory](https://mtouzot.github.io/pypkg-factory/)**
 
-- [Tutorial](https://audreyfeldroy.github.io/cookiecutter-pypackage/tutorial/) - from generation to first PyPI release
-- [Project Structure](https://audreyfeldroy.github.io/cookiecutter-pypackage/project_structure/) - what's in the generated project
-- [GitHub Actions](https://audreyfeldroy.github.io/cookiecutter-pypackage/github_actions/) - CI, publish, docs deployment, security hardening
-- [Prompts](https://audreyfeldroy.github.io/cookiecutter-pypackage/prompts/) - what each prompt means
-- [Troubleshooting](https://audreyfeldroy.github.io/cookiecutter-pypackage/troubleshooting/)
+- [Tutorial](https://mtouzot.github.io/pypkg-factory/tutorial/) - from generation to first PyPI release
+- [Project Structure](https://mtouzot.github.io/pypkg-factory/project_structure/) - what's in the generated project
+- [GitHub Actions](https://mtouzot.github.io/pypkg-factory/github_actions/) - CI, publish, docs deployment, security hardening
+- [Prompts](https://mtouzot.github.io/pypkg-factory/prompts/) - what each prompt means
+- [Troubleshooting](https://mtouzot.github.io/pypkg-factory/troubleshooting/)
 
 ## Alternatives
 
 This template is opinionated. If it doesn't fit:
 
-- Browse the [fork network](https://github.com/audreyfeldroy/cookiecutter-pypackage/network/members) for variants
+- Browse the [fork network](https://github.com/mtouzot/pypkg-factory/network/members) for variants
 - [Create your own](https://github.com/cookiecutter/cookiecutter) template from scratch
 
 Pull requests welcome if they're small, atomic, and improve the template.
 
-## Cookiecutter PyPackage and Stead
-
-I maintain Cookiecutter PyPackage as part of how I build software. I’m also building [Stead](https://stead.page/), a home for your creative work with less website maintenance to think about.
-
-I used Stead to create a home for our [Ambria series](https://ambria.stead.page/). It makes me feel better about relaunching the books, without the mental overhead of maintaining another website.
-
-If Cookiecutter PyPackage has helped you, I’d love it if you helped sustain my open-source work by exploring Stead or sharing it with a creator who wants a home for their work.
-
-[See Ambria](https://ambria.stead.page/) · [Explore Stead](https://stead.page/)
-
 ---
-
-[Discord](https://discord.gg/PWXJr3upUE) | MIT license

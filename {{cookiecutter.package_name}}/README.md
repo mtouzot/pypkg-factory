@@ -39,4 +39,4 @@ documentation instructions.
 
 {{ cookiecutter.project_name }} was created in {% now 'local', '%Y' %} by {{ cookiecutter.full_name }}.
 
-Built with [Cookiecutter](https://github.com/cookiecutter/cookiecutter) and the [audreyfeldroy/cookiecutter-pypackage](https://github.com/audreyfeldroy/cookiecutter-pypackage) project template.
+Built with [Cookiecutter](https://github.com/cookiecutter/cookiecutter) and the [mtouzot/pypkg-factory](https://github.com/mtouzot/pypkg-factory) project template.
