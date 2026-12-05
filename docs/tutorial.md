@@ -165,6 +165,7 @@ Add a test in `tests/test_my_package.py`:
 ```python
 from my_package.utils import add
 
+
 def test_add():
     assert add(1, 2) == 3
 ```
