@@ -59,7 +59,7 @@ def test_unreleased_notes_are_finalized_before_tagging(release, tmp_path, monkey
     changelog = tmp_path / "CHANGELOG"
     assert (changelog / "1.2.3.md").read_text(encoding="utf-8").startswith("# example-package 1.2.3\n")
     assert (changelog / "unreleased.md").read_text(encoding="utf-8") == (release.UNRELEASED_TEMPLATE)
-    commit_index = commands.index(("git", "commit", "-m", "Prepare release notes for v1.2.3"))
+    commit_index = commands.index(("git", "commit", "-m", "chore(release): prepare release notes for v1.2.3"))
     tag_index = commands.index(("git", "tag", "-a", "v1.2.3", "-m", "Release v1.2.3"))
     assert commit_index < tag_index
     assert commands[commit_index + 1] == ("git", "push", "origin", "HEAD:main")

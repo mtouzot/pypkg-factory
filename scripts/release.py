@@ -186,7 +186,7 @@ def _prepare_release_notes(name: str, version: str) -> Path:
     )
     UNRELEASED_PATH.write_text(UNRELEASED_TEMPLATE, encoding="utf-8")
     _run("git", "add", str(versioned_path), str(UNRELEASED_PATH))
-    _run("git", "commit", "-m", f"Prepare release notes for v{version}")
+    _run("git", "commit", "-m", f"chore(release): prepare release notes for v{version}")
     return versioned_path
 
 
