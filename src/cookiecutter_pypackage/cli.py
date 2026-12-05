@@ -13,7 +13,7 @@ Usage:
 
 import json
 import os
-from enum import Enum
+from enum import StrEnum
 from pathlib import Path
 
 import typer
@@ -23,7 +23,7 @@ from cookiecutter.main import cookiecutter
 GITHUB_SETUP_ENV = "COOKIECUTTER_PYPACKAGE_GITHUB"
 
 
-class GitHubSetupMode(str, Enum):
+class GitHubSetupMode(StrEnum):
     """How the post-generation hook should handle GitHub setup."""
 
     ASK = "ask"
