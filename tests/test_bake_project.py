@@ -181,6 +181,14 @@ def test_typing_classifier_in_pyproject(cookies):
     assert '"Typing :: Typed"' in content
 
 
+def test_bake_has_commitizen_and_pre_commit_tools(cookies):
+    result = cookies.bake()
+    pyproject = (result.project_path / "pyproject.toml").read_text(encoding="utf-8")
+    assert "commitizen" in pyproject
+    assert "pre-commit" in pyproject
+    assert "[tool.commitizen]" in pyproject
+
+
 def test_baked_workflows_support_private_repositories(cookies):
     """Checkout and security workflows use safe private-repository defaults."""
     result = cookies.bake()
