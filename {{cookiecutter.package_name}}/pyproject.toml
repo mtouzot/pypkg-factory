@@ -3,27 +3,39 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "{{cookiecutter.package_name}}"
+name = "{{ cookiecutter.package_name }}"
 version = "{{ cookiecutter.first_version }}"
 description = {{ cookiecutter.project_short_description | tojson }}
 readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
 authors = [
-  {name = "{{ cookiecutter.full_name | replace('\\', '\\\\') | replace('\"', '\\\"') }}", email = "{{cookiecutter.email}}"}
+    { name = "{{ cookiecutter.full_name | replace('\\', '\\\\') | replace('\"', '\\\"') }}", email = "{{ cookiecutter.email }}" },
 ]
 maintainers = [
-  {name = "{{ cookiecutter.full_name | replace('\\', '\\\\') | replace('\"', '\\\"') }}", email = "{{cookiecutter.email}}"}
+    { name = "{{ cookiecutter.full_name | replace('\\', '\\\\') | replace('\"', '\\\"') }}", email = "{{ cookiecutter.email }}" },
 ]
 classifiers = [
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: Implementation :: CPython",
     "Typing :: Typed",
 ]
-license = {text = "MIT"}
 dependencies = [
-  "typer",
-  "rich",
+    "typer>=0.16.0",
+    "rich",
 ]
-requires-python = ">= 3.12"
+
+[project.scripts]
+{{ cookiecutter.import_name }} = "{{ cookiecutter.import_name }}.cli:app"
+
+[project.urls]
+homepage = "https://github.com/{{ cookiecutter.github_repo_owner }}/{{ cookiecutter.package_name }}"
+changelog = "https://github.com/{{ cookiecutter.github_repo_owner }}/{{ cookiecutter.package_name }}/releases"
+documentation = "https://{{ cookiecutter.github_repo_owner }}.github.io/{{ cookiecutter.package_name }}/"
+issues = "https://github.com/{{ cookiecutter.github_repo_owner }}/{{ cookiecutter.package_name }}/issues"
 
 [dependency-groups]
 dev = [
@@ -43,7 +55,7 @@ typecheck = [
     "ty",
 ]
 tools = [
-    "commitizen",
+    "commitizen>=4.20.1",
     "pre-commit",
 ]
 docs = [
@@ -51,38 +63,9 @@ docs = [
     "mkdocstrings-python",
 ]
 
-[project.urls]
-bugs = "https://github.com/{{cookiecutter.github_repo_owner}}/{{cookiecutter.package_name}}/issues"
-changelog = "https://github.com/{{cookiecutter.github_repo_owner}}/{{cookiecutter.package_name}}/releases"
-documentation = "https://{{ cookiecutter.github_repo_owner }}.github.io/{{ cookiecutter.package_name }}/"
-homepage = "https://github.com/{{cookiecutter.github_repo_owner}}/{{cookiecutter.package_name}}"
-
-[project.scripts]
-{{cookiecutter.import_name}} = "{{cookiecutter.import_name}}.cli:app"
-
-[tool.ty]
-# All rules are enabled as "error" by default; no need to specify unless overriding.
-# Example override: relax a rule for the entire project (uncomment if needed).
-# rules.TY015 = "warn"  # For invalid-argument-type, warn instead of error.
-
-[tool.ruff]
-line-length = 120
-
-[tool.ruff.lint]
-select = [
-    "E",   # pycodestyle errors
-    "W",   # pycodestyle warnings
-    "F",   # Pyflakes
-    "I",   # isort
-    "B",   # flake8-bugbear
-    "UP",  # pyupgrade
-]
-
-[tool.ruff.lint.flake8-bugbear]
-extend-immutable-calls = [
-    "typer.Argument",
-    "typer.Option",
-]
+[tool.commitizen]
+name = "cz_conventional_commits"
+tag_format = "v$version"
 
 [tool.coverage.run]
 branch = true
@@ -104,15 +87,35 @@ exclude_also = [
     "\\.\\.\\.",
 ]
 
+[tool.hatch.build.targets.wheel]
+packages = ["src/{{ cookiecutter.import_name }}"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
-[tool.commitizen]
-name = "cz_conventional_commits"
-tag_format = "v$version"
+[tool.ruff]
+line-length = 120
 
-[tool.hatch.build.targets.wheel]
-packages = ["src/{{ cookiecutter.import_name }}"]
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # Pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "UP",  # pyupgrade
+]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = [
+    "typer.Argument",
+    "typer.Option",
+]
+
+[tool.ty]
+# All rules are enabled as "error" by default; no need to specify unless overriding.
+# Example override: relax a rule for the entire project (uncomment if needed).
+# rules.TY015 = "warn"  # For invalid-argument-type, warn instead of error.
 
 [tool.uv]
 package = true

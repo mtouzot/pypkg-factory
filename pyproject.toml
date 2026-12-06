@@ -11,7 +11,7 @@ requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [
-    { name = "Martin TOUZOT", email = "mtouzot@proton.me" }
+    { name = "Martin TOUZOT", email = "mtouzot@proton.me" },
 ]
 keywords = ["cookiecutter", "template", "package"]
 classifiers = [
@@ -35,7 +35,6 @@ dependencies = [
     "watchdog>=6.0.0",
 ]
 
-
 [project.scripts]
 pypkg-factory = "pypkg_factory.cli:app"
 
@@ -45,6 +44,64 @@ changelog = "https://github.com/mtouzot/pypkg-factory/releases"
 documentation = "https://mtouzot.github.io/pypkg-factory/"
 issues = "https://github.com/mtouzot/pypkg-factory/issues"
 security = "https://github.com/mtouzot/pypkg-factory/security/policy"
+
+[dependency-groups]
+dev = [
+    { include-group = "lint" },
+    { include-group = "test" },
+    { include-group = "tools" },
+]
+lint = [
+    "ruff",
+]
+test = [
+    "coverage",
+    "pytest",
+    "pytest-cookies",
+    "ty",
+    "ipdb",
+]
+tools = [
+    "commitizen>=4.20.1",
+    "rust-just>=1.42.4",
+]
+docs = [
+    "zensical",
+]
+
+[tool.commitizen]
+name = "cz_conventional_commits"
+tag_format = "v$version"
+
+[tool.coverage.run]
+branch = true
+parallel = true
+source = ["src/", "tests/"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "src/",
+    "cookiecutter.json",
+    "hooks/",
+    "{{cookiecutter.package_name}}/",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pypkg_factory"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"cookiecutter.json" = "pypkg_factory/template/cookiecutter.json"
+"hooks" = "pypkg_factory/template/hooks"
+"{{cookiecutter.package_name}}" = "pypkg_factory/template/{{cookiecutter.package_name}}"
+
+[tool.pytest.ini_options]
+testpaths = [
+    "tests",
+]
 
 [tool.ruff]
 line-length = 120
@@ -81,61 +138,3 @@ extend-exclude = [
 [tool.typos.default.extend-words]
 alls = "alls"      # alls-green, name of a GitHub Action
 privte = "privte"  # intentional typo in tests/test_post_gen_project.py
-
-[tool.coverage.run]
-branch = true
-parallel = true
-source = ["src/", "tests/"]
-
-[tool.coverage.report]
-show_missing = true
-skip_covered = true
-
-[tool.pytest.ini_options]
-testpaths = [
-    "tests",
-]
-
-[tool.commitizen]
-name = "cz_conventional_commits"
-tag_format = "v$version"
-
-[dependency-groups]
-dev = [
-    { include-group = "lint" },
-    { include-group = "test" },
-    { include-group = "tools" },
-]
-lint = [
-    "ruff",
-]
-test = [
-    "coverage",
-    "pytest",
-    "pytest-cookies",
-    "ty",
-    "ipdb",
-]
-tools = [
-    "commitizen>=4.20.1",
-    "rust-just>=1.42.4",
-]
-docs = [
-    "zensical",
-]
-
-[tool.hatch.build.targets.sdist]
-include = [
-    "src/",
-    "cookiecutter.json",
-    "hooks/",
-    "{{cookiecutter.package_name}}/",
-]
-
-[tool.hatch.build.targets.wheel]
-packages = ["src/pypkg_factory"]
-
-[tool.hatch.build.targets.wheel.force-include]
-"cookiecutter.json" = "pypkg_factory/template/cookiecutter.json"
-"hooks" = "pypkg_factory/template/hooks"
-"{{cookiecutter.package_name}}" = "pypkg_factory/template/{{cookiecutter.package_name}}"
