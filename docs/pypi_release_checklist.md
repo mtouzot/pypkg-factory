@@ -27,12 +27,14 @@ Record user-visible changes in `CHANGELOG/unreleased.md` as they merge to
 
 ## Every Release
 
-1. Bump the version and commit it:
+1. Bump the version and commit it. Use a
+   [Conventional Commits](https://www.conventionalcommits.org/) message, which
+   is also what the project's Git hooks expect:
 
     ```bash
     uv version --bump patch  # or: minor, major
     git add pyproject.toml uv.lock
-    git commit -m "Bump version to X.Y.Z"
+    git commit -m "chore: bump version to X.Y.Z"
     ```
 
 2. Run the release command:
@@ -64,3 +66,6 @@ If the publish fails:
 - Check that your PyPI trusted publisher settings match your workflow exactly
 - Verify the tag format matches what PyPI expects (e.g., `v1.0.0`)
 - Look at the GitHub Actions logs for detailed error messages
+
+If a Git hook rejects one of the release commits, see
+[Troubleshooting](troubleshooting.md#a-commit-is-rejected-by-a-hook).

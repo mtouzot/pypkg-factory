@@ -2,11 +2,15 @@
 
 This template is opinionated. Here's why it makes the choices it does.
 
-## No pre-commit hooks
+## prek hooks, with CI as the enforcement layer
 
-CI is the enforcement layer, not your commit history. `just check` runs the local quality gate without changing source files, while `just fix-and-check` applies automatic Ruff fixes before checking. CI additionally runs the test matrix across supported Python versions. None of these commands stand between you and saving your work.
+Generated projects ship with Git hooks managed by [prek](https://github.com/j178/prek), a fast drop-in replacement for [pre-commit](https://pre-commit.com/) that reads the same `.pre-commit-config.yaml`. prek is a development dependency, so `uv sync` installs it and `uv run prek install` enables the hooks.
 
-Pre-commit hooks punish frequent committers. If you commit every 5 minutes (good), you pay 12x the hook tax of someone who commits once an hour. They break during interactive rebases, firing on every replayed commit. And they're bypassable with `--no-verify`, so you can't rely on them anyway. CI is where enforcement actually happens.
+Hooks are a convenience, not the enforcement layer. They give fast feedback before a change leaves your machine, but they can always be skipped with `--no-verify`, so nothing relies on them alone. CI is where enforcement actually happens: tests run in GitHub Actions on every pull request. `just check` runs the local quality gate without changing source files, and `just fix-and-check` applies automatic Ruff fixes before checking, so both work whether or not the hooks are installed.
+
+The usual criticism of hooks is the cost they add to every commit, which frequent committers pay over and over, and which also shows up when an interactive rebase replays commits. That is a large part of why this template uses prek: it is built for speed, and its own documentation reports it to be about ten times faster than pre-commit. It still reads the standard configuration, so a contributor who prefers pre-commit can use it with the same file.
+
+This repository uses the same setup for its own contributors. The `{{cookiecutter.package_name}}` template folder is excluded from its hooks, since those files are Jinja templates rather than finished code. See the [Git hooks section of CONTRIBUTING.md](https://github.com/mtouzot/pypkg-factory/blob/main/CONTRIBUTING.md#git-hooks) to set them up.
 
 ## justfile, not Makefile
 
