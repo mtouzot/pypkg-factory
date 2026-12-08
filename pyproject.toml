@@ -63,6 +63,7 @@ test = [
 ]
 tools = [
     "commitizen>=4.20.1",
+    "prek>=0.6.1",
     "rust-just>=1.42.4",
 ]
 docs = [

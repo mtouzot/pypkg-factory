@@ -84,7 +84,7 @@ def test_hook_ids_are_unique(config):
 def test_remote_repos_are_pinned_to_a_commit_sha(config):
     for repo in remote_repos(config):
         assert COMMIT_SHA.fullmatch(str(repo["rev"])), (
-            f"{repo['repo']} is not pinned to a commit SHA (run `pre-commit autoupdate --freeze`)"
+            f"{repo['repo']} is not pinned to a commit SHA (run `prek autoupdate --freeze`)"
         )
 
 
@@ -170,8 +170,8 @@ def test_local_hooks_use_declared_tools(project, config):
             assert TOOL_TO_PACKAGE.get(tool, tool) in packages, f"{hook['id']}: {tool} is not declared"
 
 
-def test_pre_commit_is_a_project_dependency(project):
-    assert "pre-commit" in declared_packages(project)
+def test_prek_is_a_project_dependency(project):
+    assert "prek" in declared_packages(project)
 
 
 # --- Tools that need extra software ----------------------------------------------------------
@@ -202,7 +202,7 @@ def test_fresh_project_passes_its_own_hooks(project):
     assert run("git", "init", "-b", "main").returncode == 0
     assert run("uv", "sync").returncode == 0
     run("git", "add", "-A")
-    result = run("uv", "run", "pre-commit", "run", "--all-files")
+    result = run("uv", "run", "prek", "run", "--all-files")
     assert result.returncode == 0, result.stdout + result.stderr
 
 
