@@ -56,7 +56,7 @@ typecheck = [
 ]
 tools = [
     "commitizen>=4.20.1",
-    "pre-commit",
+    "prek",
 ]
 docs = [
     "zensical",

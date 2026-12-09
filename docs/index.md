@@ -12,6 +12,8 @@ Answer a few [prompts](prompts.md) and you'll have a complete project: source co
 
 **A real development workflow.** [uv](https://docs.astral.sh/uv/) manages your dependencies and virtual environments. [just](https://github.com/casey/just) gives you explicit quality commands: `just fix` applies Ruff's automatic fixes, `just check` verifies formatting, linting, types, and tests on Python 3.14 without modifying source files, and `just fix-and-check` does both. Use `just testall` for the local Python 3.12, 3.13, and 3.14 test matrix; GitHub CI runs that matrix separately. A [Typer](https://typer.tiangolo.com/) CLI is wired up and working from the first `uv sync`.
 
+**Git hooks that stay out of your way.** The project includes hooks run by [prek](https://github.com/j178/prek), a fast drop-in replacement for [pre-commit](https://pre-commit.com/) that reads the same `.pre-commit-config.yaml`. `uv sync` installs it and `uv run prek install` enables the hooks. They give you quick feedback before a commit, while CI stays the enforcement layer. See [Project Structure](project_structure.md#git-hooks).
+
 **A documentation site ready to deploy.** [Zensical](https://zensical.org/)
 builds your docs with the Material theme, light and dark mode, and
 [mkdocstrings](https://mkdocstrings.github.io/) generates API reference pages

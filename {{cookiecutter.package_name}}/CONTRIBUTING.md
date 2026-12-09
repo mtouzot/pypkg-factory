@@ -74,22 +74,28 @@ Ready to contribute? Here's how to set up {{ cookiecutter.package_name }} for lo
    git clone git@github.com:your_name_here/{{ cookiecutter.package_name }}.git
    ```
 
-3. Install your local copy with uv:
+3. Install your local copy with uv. This also installs the development tools, including [prek](https://github.com/j178/prek):
 
    ```sh
    cd {{ cookiecutter.package_name }}/
    uv sync
    ```
 
-4. Create a branch for local development:
+4. Install the Git hooks (see [Git hooks](#git-hooks) below):
 
    ```sh
-   git checkout -b name-of-your-bugfix-or-feature
+   uv run prek install
+   ```
+
+5. Create a branch for local development:
+
+   ```sh
+   git switch -c name-of-your-bugfix-or-feature
    ```
 
    Now you can make your changes locally.
 
-5. When you're done making changes, verify formatting, linting, types, and tests without modifying files:
+6. When you're done making changes, verify formatting, linting, types, and tests without modifying files:
 
    ```sh
    just check
@@ -103,15 +109,36 @@ Ready to contribute? Here's how to set up {{ cookiecutter.package_name }} for lo
    just test
    ```
 
-6. Commit your changes and push your branch to GitHub:
+7. Commit your changes and push your branch to GitHub. Commit messages follow the [Conventional Commits](https://www.conventionalcommits.org/) format (this project uses [Commitizen](https://commitizen-tools.github.io/commitizen/)):
 
    ```sh
    git add .
-   git commit -m "Your detailed description of your changes."
-   git push origin name-of-your-bugfix-or-feature
+   git commit -m "feat: short description of your change"
+   git push -u origin name-of-your-bugfix-or-feature
    ```
 
-7. Submit a pull request through the GitHub website.
+8. Submit a pull request through the GitHub website.
+
+## Git hooks
+
+This project uses Git hooks managed by [prek](https://github.com/j178/prek), a fast drop-in replacement for [pre-commit](https://pre-commit.com/) that reads the same `.pre-commit-config.yaml`. prek is a development dependency, so `uv sync` installs it and you don't need to install anything globally. Enable the hooks once after cloning:
+
+```sh
+uv run prek install
+```
+
+Useful commands:
+
+```sh
+uv run prek run --all-files   # run every hook on the whole repository
+git commit --no-verify        # skip the hooks for one commit (use sparingly)
+```
+
+A few things worth knowing:
+
+- Some hooks fix files in place. If a commit is rejected for that reason, review the changes, `git add` them, and commit again.
+- Hooks are a convenience for fast local feedback. Tests also run in GitHub Actions on every pull request, so skipping the hooks locally will not get a failing change merged.
+- `just check` runs the quality gate without modifying files, and works whether or not the hooks are installed.
 
 ## Pull Request Guidelines
 
@@ -120,6 +147,7 @@ Before you submit a pull request, check that it meets these guidelines:
 1. The pull request should include tests.
 2. If the pull request adds functionality, the docs should be updated. Put your new functionality into a function with a docstring, and add the feature to the list in README.md.
 3. The pull request should work for Python 3.12, 3.13, and 3.14. Tests run in GitHub Actions on every pull request to the main branch, make sure that the tests pass for all supported Python versions.
+4. Commit messages follow the Conventional Commits format.
 
 ## Tips
 
@@ -138,7 +166,7 @@ uv run pytest tests/
 2. **Commit:**
    ```bash
    git add pyproject.toml uv.lock
-   git commit -m "Bump version to <version>"
+   git commit -m "chore: bump version to <version>"
    ```
 3. **Release:**
    ```bash

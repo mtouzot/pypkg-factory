@@ -117,6 +117,7 @@ Here's what you got:
 | `tests/` | pytest test suite |
 | `docs/` | Documentation source (builds with Zensical) |
 | `justfile` | Task runner commands (run `just list` to see them all) |
+| `.pre-commit-config.yaml` | Git hooks, run by [prek](https://github.com/j178/prek) |
 | `.github/workflows/` | CI, PyPI publishing, and docs deployment |
 | `pyproject.toml` | Package metadata, dependencies, and tool configuration |
 
@@ -126,8 +127,11 @@ The project uses a `src` layout, meaning your package code lives under `src/` ra
 
 ```bash
 uv sync
+uv run prek install
 just fix-and-check
 ```
+
+`uv sync` installs your dependencies, including the development tools such as [prek](https://github.com/j178/prek). `uv run prek install` enables the Git hooks for this clone, so they run when you commit. See [Project Structure](project_structure.md#git-hooks) for what they do.
 
 `just fix-and-check` applies Ruff's automatic formatting and lint fixes, then runs the local quality gate: formatting and lint checks, ty, and tests on Python 3.14. Use `just check` when you only want read-only verification; use `just testall` for the local Python 3.12, 3.13, and 3.14 test matrix.
 
@@ -170,7 +174,15 @@ def test_add():
     assert add(1, 2) == 3
 ```
 
-Run `just check` to verify everything still passes without changing your files. Push your changes and watch CI confirm the full Python-version matrix on GitHub too.
+Run `just check` to verify everything still passes without changing your files. Then commit with a [Conventional Commits](https://www.conventionalcommits.org/) message and push your changes:
+
+```bash
+git add .
+git commit -m "feat: add the add function"
+git push
+```
+
+The hooks run when you commit. If one of them fixes a file, review the change, `git add` it, and commit again. Watch CI confirm the full Python-version matrix on GitHub too.
 
 ## Step 6: Set up PyPI publishing
 
@@ -202,7 +214,7 @@ you are ready to release, bump the version and commit it first:
 ```bash
 uv version <version>        # or: uv version --bump minor
 git add pyproject.toml uv.lock
-git commit -m "Bump version to <version>"
+git commit -m "chore: bump version to <version>"
 
 just release
 ```

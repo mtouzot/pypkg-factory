@@ -47,6 +47,27 @@ rules.TY015 = "warn"  # Change from error to warning
 
 See the [ty documentation](https://docs.astral.sh/ty/) for the full list of rules.
 
+## A commit is rejected by a hook
+
+The project's Git hooks run when you commit. Depending on which hook stopped the commit:
+
+- **A hook modified files** (formatting, line endings, Ruff fixes). Nothing is lost. Review the changes with `git diff`, `git add` the fixed files, and run the same `git commit` again.
+- **The commit message is rejected.** Messages follow the [Conventional Commits](https://www.conventionalcommits.org/) format, for example `fix: handle empty input` or `docs: update the tutorial`. Correct the message and commit again.
+- **A hook fails on a file you didn't touch.** Run `uv run prek run --all-files` to see the state of the whole repository, fix what it reports, then retry.
+
+If you really need to commit anyway, `git commit --no-verify` skips the hooks for that one commit. CI still runs on your pull request, so a change that fails the checks will not merge cleanly.
+
+## Hooks don't run
+
+Git hooks are installed per clone, not stored in the repository. After cloning or generating a project, run:
+
+```bash
+uv sync
+uv run prek install
+```
+
+If `prek: command not found`, prefix it with `uv run` as above, since prek is installed in the project's environment rather than globally. If you deleted `.venv` after installing the hooks, run `uv sync` and `uv run prek install` again.
+
 ## Windows issues
 
 - Some people have reported issues using git bash. Try using the Command Terminal instead.

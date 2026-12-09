@@ -35,6 +35,7 @@ my-package/
 │   └── release.py          # Finalize notes, tag, push, and create a GitHub Release
 ├── .editorconfig
 ├── .gitignore
+├── .pre-commit-config.yaml # Git hooks, run by prek
 ├── CHANGELOG/
 │   ├── unreleased.md        # Work-in-progress release notes
 │   └── X.Y.Z.md             # Immutable notes for each published release
@@ -85,6 +86,24 @@ Run `just list` to see all available commands. The key ones:
 | `just release` | Finalize notes, tag the current version, push, and create a GitHub Release |
 | `just build` | Build sdist and wheel |
 
+## Git hooks
+
+Your project includes a `.pre-commit-config.yaml` and uses [prek](https://github.com/j178/prek) to run the hooks. prek is a fast drop-in replacement for [pre-commit](https://pre-commit.com/) that reads the same configuration file. It belongs to the `tools` dependency group, so `uv sync` installs it. Enable the hooks once per clone:
+
+```bash
+uv run prek install
+```
+
+Run every hook on the whole repository at any time:
+
+```bash
+uv run prek run --all-files
+```
+
+Commit messages follow the [Conventional Commits](https://www.conventionalcommits.org/) format, and [Commitizen](https://commitizen-tools.github.io/commitizen/) is configured in `pyproject.toml`.
+
+Hooks are a convenience for fast local feedback. They can be skipped with `git commit --no-verify`, so CI remains the enforcement layer, and `just check` runs the quality gate whether or not the hooks are installed. See [Troubleshooting](troubleshooting.md#a-commit-is-rejected-by-a-hook) if a hook blocks a commit.
+
 ## GitHub Actions workflows
 
 Your project includes five GitHub Actions workflows for CI, publishing,
@@ -110,7 +129,8 @@ paused and local docs commands continue to work.
 
 Tool configuration lives in `pyproject.toml`:
 
-- **Dependency groups**: `dev` (includes lint, test, typecheck), `docs` (zensical, mkdocstrings)
+- **Dependency groups**: `dev` (includes lint, test, typecheck, tools), `docs` (zensical, mkdocstrings). The `tools` group holds Commitizen and prek.
 - **Ruff**: line length 120, rules for pycodestyle, Pyflakes, isort, flake8-bugbear, pyupgrade
 - **ty**: all rules enabled as errors by default. To relax a rule, uncomment the example in `[tool.ty]`
+- **Commitizen**: Conventional Commits, with tags formatted as `v$version`
 - **uv**: package mode enabled, dev groups installed by default
