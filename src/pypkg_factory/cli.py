@@ -20,6 +20,8 @@ import typer
 from cookiecutter.exceptions import FailedHookException
 from cookiecutter.main import cookiecutter
 
+from pypkg_factory import __version__
+
 GITHUB_SETUP_ENV = "PYPKG_FACTORY_GITHUB"
 
 
@@ -30,6 +32,14 @@ class GitHubSetupMode(StrEnum):
     SKIP = "skip"
     PRIVATE = "private"
     PUBLIC = "public"
+
+
+def _version_callback(value: bool) -> bool:
+    """Print the application version and exit when --version is given."""
+    if value:
+        typer.echo(f"pypkg-factory {__version__}")
+        raise typer.Exit()
+    return value
 
 
 app = typer.Typer(
@@ -51,6 +61,14 @@ def _find_template_dir() -> Path:
 @app.command(context_settings={"allow_extra_args": True, "allow_interspersed_args": False})
 def main(
     ctx: typer.Context,
+    version: bool = typer.Option(
+        False,
+        "--version",
+        "-v",
+        help="Show the application version and exit",
+        is_eager=True,
+        callback=_version_callback,
+    ),
     output_dir: Path | None = typer.Option(None, "--output-dir", "-o", help="Where to output the generated project"),
     no_input: bool = typer.Option(False, "--no-input", help="Do not prompt for parameters, use defaults"),
     list_variables: bool = typer.Option(
@@ -77,7 +95,11 @@ def main(
         variables = json.loads(cookiecutter_json.read_text(encoding="utf-8"))
         typer.echo("Available template variables:")
         for key, value in variables.items():
-            if not key.startswith("_"):
+            if key.startswith("_"):
+                continue
+            if isinstance(value, list):
+                typer.echo(f"  {key} (default: {value[0]!r}, choices: {', '.join(value)})")
+            else:
                 typer.echo(f"  {key} (default: {value!r})")
         raise typer.Exit()
 
