@@ -16,7 +16,7 @@ The package name is auto-generated from the project name by replacing spaces wit
 
 ## All prompts
 
-- **full_name**: Your full name. Used in `pyproject.toml` author field and the LICENSE file.
+- **full_name**: Your full name. Used in the `pyproject.toml` author field and in the copyright line of the LICENSE file, for licenses that have one (such as MIT, BSD-3-Clause, and ISC).
 - **email**: Your email address. Used in `pyproject.toml` author field.
 - **github_username**: Your GitHub username. Used for the "Created by" link in the README and the PyPI profile link. Defaults `github_repo_owner` to this value.
 - **github_repo_owner**: The GitHub account or organization that owns the repo. Defaults to `github_username`. Override this when your repo lives under an organization (e.g. `feldroy` instead of `mtouzot`). Used in all repo URLs, GitHub Pages docs URL, and security advisory links.
@@ -30,6 +30,7 @@ The package name is auto-generated from the project name by replacing spaces wit
   link the "Created by" text to your GitHub profile instead, pass an explicit
   empty override such as `author_website=""` when you start the generator.
 - **first_version**: The starting version number of the package. Defaults to `0.1.0`.
+- **open_source_license**: The [SPDX identifier](https://spdx.org/licenses/) of your package's license. Written to the LICENSE file and to the `license` field of `pyproject.toml`. Defaults to `MIT`. See [Choose a license](#choose-a-license).
 
 ## Command-line options
 
@@ -87,6 +88,33 @@ a project:
 ```bash
 uvx pypkg-factory --list-variables
 ```
+
+## Choose a license
+
+`open_source_license` takes an [SPDX license identifier](https://spdx.org/licenses/). It defaults to `MIT`. Pass another identifier to change it:
+
+```bash
+uvx pypkg-factory open_source_license=Apache-2.0
+uvx pypkg-factory --no-input open_source_license=ISC full_name="Your Name"
+```
+
+Before generating anything, the command normalizes the identifier and checks it against the SPDX license list:
+
+| You enter | Result |
+|---|---|
+| `apache-2.0` | Accepted as `Apache-2.0` (case is normalized) |
+| `GPL-3.0` | Refused: deprecated. Use `GPL-3.0-only` or `GPL-3.0-or-later` |
+| `Not-A-License` | Refused: not an SPDX identifier |
+
+Where the license text comes from:
+
+- `MIT` is built into the template. It works offline, and your name and the current year are filled in.
+- Any other identifier, including `BSD-3-Clause` and `ISC`, is downloaded when the project is generated, from the [GitHub licenses API](https://docs.github.com/en/rest/licenses/licenses), with the [SPDX license list](https://github.com/spdx/license-list-data) as a fallback. This needs network access. If the download fails, the command exits nonzero and keeps the generated directory, without a LICENSE file.
+- Some licenses, such as Apache-2.0 and the GPL family, have no copyright line to fill in. Add file headers or a NOTICE file if the license asks for it.
+
+A value typed at the interactive prompt is checked by the generated project's post-generation hook, which also refuses deprecated identifiers. The same applies when you run `cookiecutter` directly instead of `pypkg-factory`.
+
+PyPkg Factory only sets up the files. Choosing a license is a legal decision, so check that the license fits your project.
 
 ## GitHub setup
 
