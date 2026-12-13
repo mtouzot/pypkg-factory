@@ -9,7 +9,7 @@
 
 - [GitHub](https://github.com/mtouzot/pypkg-factory/) | [PyPI](https://pypi.org/project/pypkg-factory/) | [Documentation](https://mtouzot.github.io/pypkg-factory/)
 - Created by [Martin TOUZOT](https://mtouzot.github.io/) | GitHub [@mtouzot](https://github.com/mtouzot) | PyPI [@mtouzot](https://pypi.org/user/mtouzot/)
-- MIT License
+- MIT License for this template. Generated projects use the license you choose, MIT by default ([details](#choose-a-license))
 
 ## What you get
 
@@ -79,6 +79,21 @@ uvx pypkg-factory --no-input full_name="Your Name"
 ```
 
 See [Template prompts and command-line options](https://mtouzot.github.io/pypkg-factory/prompts/) for all variables, defaults, and automation options.
+
+## Choose a license
+
+Generated projects use the MIT license by default. Set `open_source_license` to any non-deprecated [SPDX license identifier](https://spdx.org/licenses/) to pick another one:
+
+```bash
+uvx pypkg-factory open_source_license=Apache-2.0
+uvx pypkg-factory --no-input open_source_license=ISC full_name="Your Name"
+```
+
+- The identifier is normalized (`apache-2.0` becomes `Apache-2.0`) and checked against the SPDX license list. Unknown and deprecated identifiers are refused, for example `GPL-3.0`: use `GPL-3.0-only` or `GPL-3.0-or-later` instead.
+- `MIT` is built into the template and works offline, with your name and the current year filled in. Any other license text is downloaded when the project is generated, from the [GitHub licenses API](https://docs.github.com/en/rest/licenses/licenses), with the [SPDX license list](https://github.com/spdx/license-list-data) as a fallback, so it needs network access. If the download fails, the command exits nonzero and keeps the generated directory, without a LICENSE file.
+- The license is written to `LICENSE` and to the `license` field of `pyproject.toml` as an SPDX expression ([PEP 639](https://peps.python.org/pep-0639/)).
+
+PyPkg Factory only sets up the files. Choosing a license is a legal decision, so check that it fits your project.
 
 ## Documentation
 

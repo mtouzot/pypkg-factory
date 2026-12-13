@@ -3,9 +3,13 @@
 
 import json
 import os
+import re
 import shutil
 import subprocess
+import urllib.request
+from pathlib import Path
 from typing import NamedTuple
+from urllib.parse import quote
 
 OWNER = json.loads(
     r"""
@@ -27,6 +31,30 @@ GITHUB_SETUP_ENV = "PYPKG_FACTORY_GITHUB"
 GITHUB_SETUP_MODES = {"ask", "skip", "private", "public"}
 GITHUB_HOST = "github.com"
 DOCS_DEPLOYMENT_VARIABLE = "DOCS_DEPLOYMENT_ENABLED"
+
+
+GITHUB_API = "https://api.github.com"
+SPDX_RAW = "https://raw.githubusercontent.com/spdx/license-list-data/main"
+LICENSE_FILE = "LICENSE"
+LICENSE_ID = "{{ cookiecutter.open_source_license }}"
+API_KEYS_LICENSES = {
+    "BSD-3-Clause": "bsd-3-clause",
+    "ISC": "isc",
+    "Apache-2.0": "apache-2.0",
+    "MPL-2.0": "mpl-2.0",
+    "GPL-3.0-or-later": "gpl-3.0",
+    "AGPL-3.0-or-later": "agpl-3.0",
+}
+YEAR = "{{ cookiecutter.__year }}"
+FULL_NAME = json.loads(
+    r"""
+{{ cookiecutter.full_name | tojson }}
+""".strip()
+)
+PLACEHOLDERS = (
+    (re.compile(r"<year>", re.IGNORECASE), YEAR),
+    (re.compile(r"<(?:owner|copyright holders?)>", re.IGNORECASE), FULL_NAME),
+)
 
 
 class GitHubSetupPlan(NamedTuple):
@@ -369,7 +397,7 @@ https://github.com/mtouzot/pypkg-factory scaffolding
 - scripts/release.py
 - pyproject.toml with uv build configuration
 - CHANGELOG/unreleased.md
-- LICENSE (MIT)
+- LICENSE ({LICENSE_ID})
 - README.md, CONTRIBUTING.md, CODE_OF_CONDUCT.md, SECURITY.md
 - .editorconfig, .gitignore
 - zensical.toml
@@ -539,8 +567,131 @@ def print_pypi_trusted_publisher_instructions():
     print()
 
 
+def github_api_json(path):
+    """Return the parsed JSON response for a GitHub REST API path."""
+    request = urllib.request.Request(
+        f"{GITHUB_API}/{path}",
+        headers={
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "pypkg-factory",
+        },
+    )
+    with urllib.request.urlopen(request, timeout=10) as response:
+        return json.load(response)
+
+
+def spdx_get(path):
+    """Download a file of the SPDX license-list-data repository."""
+    request = urllib.request.Request(f"{SPDX_RAW}/{path}", headers={"User-Agent": "pypkg-factory"})
+    with urllib.request.urlopen(request, timeout=10) as response:
+        return response.read().decode("utf-8")
+
+
+def fill_copyright_line(text):
+    """Fill year and holder placeholders in the first lines only, never in the legal body."""
+    lines = text.splitlines(keepends=True)
+    head = "".join(lines[:5])
+    for pattern, value in PLACEHOLDERS:
+        head = pattern.sub(lambda _match, replacement=value: replacement, head)
+    return head + "".join(lines[5:])
+
+
+def resolve_license_key(spdx_id):
+    """Map an SPDX identifier to the key used by the GitHub licenses API."""
+    if spdx_id in API_KEYS_LICENSES:
+        return API_KEYS_LICENSES[spdx_id]
+
+    wanted = spdx_id.lower()
+    for item in github_api_json("licenses?per_page=100"):
+        if wanted in {str(item.get("spdx_id", "")).lower(), item.get("key")}:
+            return item["key"]
+    raise ValueError(f"{spdx_id!r} is not listed by the GitHub licenses API")
+
+
+def fetch_license_from_api(spdx_id):
+    """Download a license text from the GitHub licenses API and fill its placeholders."""
+    key = resolve_license_key(spdx_id)
+    body = github_api_json(f"licenses/{key}")["body"]
+    if not isinstance(body, str) or not body.strip():
+        raise ValueError("empty license text")
+    return body.replace("[year]", YEAR).replace("[fullname]", FULL_NAME)
+
+
+def spdx_license_entry(spdx_id):
+    """Return the SPDX list entry of a license, whatever the case of the identifier."""
+    wanted = spdx_id.lower()
+    for item in json.loads(spdx_get("json/licenses.json"))["licenses"]:
+        if item["licenseId"].lower() == wanted:
+            return item
+    raise ValueError(f"{spdx_id!r} is not in the SPDX license list")
+
+
+def fetch_license_from_spdx(spdx_id, entry=None):
+    """Download the SPDX reference text of any license of the SPDX list."""
+    canonical = (entry or spdx_license_entry(spdx_id))["licenseId"]
+    text = fill_copyright_line(spdx_get(f"text/{quote(canonical)}.txt"))
+    if FULL_NAME not in text:
+        print("  Note: no copyright holder line in this license text (normal for Apache, GPL, Unlicense...).")
+        print("  Add file headers or a NOTICE file if the license asks for it.")
+    return text
+
+
+def fetch_license(spdx_id):
+    """Refuse deprecated identifiers, then try the GitHub licenses API and the SPDX texts."""
+    entry = None
+    if spdx_id not in API_KEYS_LICENSES:
+        try:
+            entry = spdx_license_entry(spdx_id)
+        except OSError as error:
+            print(f"  Could not check {spdx_id} against the SPDX list ({error}).")
+    if entry is not None and entry.get("isDeprecatedLicenseId"):
+        raise ValueError(f"{spdx_id!r} is a deprecated SPDX identifier")
+
+    try:
+        text = fetch_license_from_api(spdx_id)
+    except (OSError, KeyError, ValueError) as error:
+        print(f"  GitHub licenses API unavailable for {spdx_id} ({error}); trying the SPDX list.")
+    else:
+        print("  License text downloaded from the GitHub licenses API.")
+        return text
+
+    text = fetch_license_from_spdx(spdx_id, entry)
+    print("  License text downloaded from the SPDX license list.")
+    return text
+
+
+def prepare_license():
+    """Replace the template's license file with the text of the selected license."""
+    if Path("cookiecutter.json").exists():
+        print("  Refusing to touch the license: this directory holds cookiecutter.json, not a generated project.")
+        return False
+
+    mit_license = Path("_license") / "MIT.md"
+    try:
+        try:
+            text = mit_license.read_text(encoding="utf-8") if LICENSE_ID == "MIT" else fetch_license(LICENSE_ID)
+        except (OSError, KeyError, ValueError) as error:
+            print(f"  Could not get the {LICENSE_ID} license text: {error}")
+            print("  Check the SPDX identifier and your network connection.")
+            Path(LICENSE_FILE).unlink(missing_ok=True)
+            print(f"  {LICENSE_FILE} was removed so that it does not describe the wrong license.")
+            return False
+
+        text = text.replace("\r\n", "\n").rstrip("\n") + "\n"
+        Path(LICENSE_FILE).write_text(text, encoding="utf-8", newline="\n")
+    finally:
+        shutil.rmtree("_license", ignore_errors=True)
+
+    print(f"  {LICENSE_FILE} written ({LICENSE_ID})")
+    return True
+
+
 def main():
     """Run the confirmed setup flow after Cookiecutter renders the project."""
+    if not prepare_license():
+        print("Project files were generated, but the LICENSE file could not be created.")
+        return 1
+
     mode = github_setup_mode()
     decision = choose_github_setup(mode)
     plan = decision.plan
