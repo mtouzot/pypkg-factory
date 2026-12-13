@@ -4,6 +4,7 @@ Usage:
     uvx pypkg-factory
     uvx pypkg-factory --no-input
     uvx pypkg-factory --list-variables
+    uvx pypkg-factory open_source_license=Apache-2.0
     uvx pypkg-factory --github private
     uvx pypkg-factory --no-input --github private
     uvx pypkg-factory -o /path/to/output
@@ -13,6 +14,7 @@ Usage:
 
 import json
 import os
+import urllib.request
 from enum import StrEnum
 from pathlib import Path
 
@@ -23,6 +25,8 @@ from cookiecutter.main import cookiecutter
 from pypkg_factory import __version__
 
 GITHUB_SETUP_ENV = "PYPKG_FACTORY_GITHUB"
+DEFAULT_LICENSE = "MIT"
+SPDX_LIST_URL = "https://raw.githubusercontent.com/spdx/license-list-data/main/json/licenses.json"
 
 
 class GitHubSetupMode(StrEnum):
@@ -40,6 +44,61 @@ def _version_callback(value: bool) -> bool:
         typer.echo(f"pypkg-factory {__version__}")
         raise typer.Exit()
     return value
+
+
+def _template_default_license(template_dir: Path) -> str:
+    """Return the default open_source_license declared in the template's cookiecutter.json."""
+    variables = json.loads((template_dir / "cookiecutter.json").read_text(encoding="utf-8"))
+    default = variables.get("open_source_license", DEFAULT_LICENSE)
+    return str(default[0] if isinstance(default, list) else default)
+
+
+def _fetch_spdx_licenses() -> list[dict]:
+    """Return every license of the SPDX license list."""
+    request = urllib.request.Request(SPDX_LIST_URL, headers={"User-Agent": "pypkg-factory"})
+    with urllib.request.urlopen(request, timeout=10) as response:
+        return json.load(response)["licenses"]
+
+
+def _load_spdx_licenses() -> dict[str, dict]:
+    """Return the SPDX license list indexed by lowercase identifier."""
+    return {item["licenseId"].lower(): item for item in _fetch_spdx_licenses()}
+
+
+def _deprecated_suggestions(license_id: str, licenses: dict[str, dict]) -> list[str]:
+    """Return the non-deprecated identifiers that replace a deprecated GNU-style one."""
+    base = license_id.removesuffix("+")
+    suffixes = ("-or-later",) if license_id.endswith("+") else ("-only", "-or-later")
+    candidates = (licenses.get(f"{base}{suffix}".lower()) for suffix in suffixes)
+    return [item["licenseId"] for item in candidates if item and not item.get("isDeprecatedLicenseId")]
+
+
+def _validate_license(value: str) -> str:
+    """Return the canonical SPDX identifier, or exit when it is unknown or deprecated."""
+    value = value.strip()
+    if value.lower() == DEFAULT_LICENSE.lower():
+        return DEFAULT_LICENSE
+
+    try:
+        licenses = _load_spdx_licenses()
+    except (OSError, KeyError, ValueError) as error:
+        typer.echo(f"Warning: could not check '{value}' against the SPDX license list ({error}).", err=True)
+        return value
+
+    item = licenses.get(value.lower())
+    if item is None:
+        typer.echo(f"Error: '{value}' is not an SPDX license identifier (https://spdx.org/licenses/).", err=True)
+        raise typer.Exit(code=1)
+
+    canonical = item["licenseId"]
+    if item.get("isDeprecatedLicenseId"):
+        message = f"Error: '{canonical}' is a deprecated SPDX identifier."
+        suggestions = _deprecated_suggestions(canonical, licenses)
+        if suggestions:
+            message += f" Use {' or '.join(suggestions)} instead."
+        typer.echo(message, err=True)
+        raise typer.Exit(code=1)
+    return canonical
 
 
 app = typer.Typer(
@@ -86,7 +145,7 @@ def main(
     """Generate a new Python package from the pypkg-factory template.
 
     You can pass extra key=value pairs to override template variables:
-        uvx pypkg-factory full_name="Martin TOUZOT" github_username=mtouzot
+        uvx pypkg-factory open_source_license=Apache-2.0 full_name="Martin TOUZOT"
     """
     template_dir = _find_template_dir()
 
@@ -110,6 +169,10 @@ def main(
             raise typer.Exit(code=1)
         key, value = arg.split("=", 1)
         extra_context[key] = value
+
+    extra_context["open_source_license"] = _validate_license(
+        extra_context.get("open_source_license", _template_default_license(template_dir))
+    )
 
     github_mode = github
     if no_input and github_mode is GitHubSetupMode.ASK:

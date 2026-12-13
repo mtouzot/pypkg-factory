@@ -7,10 +7,25 @@ forwarding extra_context values when generating projects.
 import json
 import os
 from pathlib import Path
+from types import SimpleNamespace
 
+import pytest
 from typer.testing import CliRunner
 
 from pypkg_factory import cli
+
+SPDX_LICENSES = [
+    {"licenseId": "Apache-2.0", "isDeprecatedLicenseId": False},
+    {"licenseId": "ISC", "isDeprecatedLicenseId": False},
+    {"licenseId": "MIT", "isDeprecatedLicenseId": False},
+    {"licenseId": "GPL-2.0+", "isDeprecatedLicenseId": True},
+    {"licenseId": "GPL-2.0-or-later", "isDeprecatedLicenseId": False},
+    {"licenseId": "GPL-3.0", "isDeprecatedLicenseId": True},
+    {"licenseId": "GPL-3.0-only", "isDeprecatedLicenseId": False},
+    {"licenseId": "GPL-3.0-or-later", "isDeprecatedLicenseId": False},
+    {"licenseId": "Unlicense", "isDeprecatedLicenseId": False},
+    {"licenseId": "Zlib", "isDeprecatedLicenseId": False},
+]
 
 
 def test_readme_direct_cookiecutter_command_keeps_failed_projects():
@@ -222,3 +237,145 @@ def test_extra_context_preserves_special_chars(cookies):
     assert result.exit_code == 0
     content = (result.project_path / "pyproject.toml").read_text()
     assert "Testing: colons, semicolons; and more!" in content
+
+
+@pytest.fixture
+def license_cli(monkeypatch, tmp_path):
+    """Run the CLI against a temporary template and record what Cookiecutter would receive."""
+    monkeypatch.setattr(cli, "_find_template_dir", lambda: tmp_path)
+    contexts = []
+    monkeypatch.setattr(cli, "cookiecutter", lambda *args, **kwargs: contexts.append(kwargs["extra_context"]))
+    spdx_calls = []
+
+    def no_network():
+        raise AssertionError("The SPDX license list must not be downloaded here")
+
+    monkeypatch.setattr(cli, "_fetch_spdx_licenses", no_network)
+
+    def run(*args, variables=None, spdx=None):
+        if variables is None:
+            variables = {"open_source_license": "MIT"}
+        (tmp_path / "cookiecutter.json").write_text(json.dumps(variables), encoding="utf-8")
+        if spdx is not None:
+
+            def fetch():
+                spdx_calls.append(1)
+                if isinstance(spdx, Exception):
+                    raise spdx
+                return spdx
+
+            monkeypatch.setattr(cli, "_fetch_spdx_licenses", fetch)
+        return CliRunner().invoke(cli.app, ["--no-input", "--github", "skip", *args])
+
+    return SimpleNamespace(run=run, contexts=contexts, spdx_calls=spdx_calls)
+
+
+def test_default_license_comes_from_cookiecutter_json(license_cli):
+    """Without any argument, the template's own default license is forwarded, offline."""
+    result = license_cli.run()
+
+    assert result.exit_code == 0
+    assert license_cli.contexts == [{"open_source_license": "MIT"}]
+
+
+@pytest.mark.parametrize(
+    ("default", "expected"),
+    [
+        ("mit", "MIT"),
+        ("apache-2.0", "Apache-2.0"),
+        ("gpl-3.0-or-later", "GPL-3.0-or-later"),
+        (["isc", "MIT"], "ISC"),
+    ],
+)
+def test_license_default_in_cookiecutter_json_is_always_normalized(license_cli, default, expected):
+    """A badly cased default, or the first item of a list, reaches Cookiecutter in canonical form."""
+    result = license_cli.run(variables={"open_source_license": default}, spdx=SPDX_LICENSES)
+
+    assert result.exit_code == 0
+    assert license_cli.contexts == [{"open_source_license": expected}]
+
+
+def test_missing_license_variable_falls_back_to_mit(license_cli):
+    """A template without open_source_license still produces an MIT project."""
+    result = license_cli.run(variables={"project_name": "x"})
+
+    assert result.exit_code == 0
+    assert license_cli.contexts[0]["open_source_license"] == "MIT"
+
+
+def test_license_argument_overrides_the_default_and_is_normalized(license_cli):
+    """A key=value argument wins over cookiecutter.json, with the canonical case."""
+    result = license_cli.run("open_source_license=apache-2.0", spdx=SPDX_LICENSES)
+
+    assert result.exit_code == 0
+    assert license_cli.contexts == [{"open_source_license": "Apache-2.0"}]
+
+
+def test_other_licenses_are_checked_against_the_spdx_list(license_cli):
+    """An identifier outside the known set is validated online and gets its canonical case."""
+    result = license_cli.run("open_source_license=unlicense", spdx=SPDX_LICENSES)
+
+    assert result.exit_code == 0
+    assert license_cli.contexts == [{"open_source_license": "Unlicense"}]
+    assert len(license_cli.spdx_calls) == 1
+
+
+@pytest.mark.parametrize(
+    ("identifier", "suggestion"),
+    [
+        ("GPL-3.0", "Use GPL-3.0-only or GPL-3.0-or-later instead."),
+        ("GPL-2.0+", "Use GPL-2.0-or-later instead."),
+    ],
+)
+def test_deprecated_license_is_refused_with_its_replacements(license_cli, identifier, suggestion):
+    """Deprecated identifiers stop the CLI before generation and suggest the modern ones."""
+    result = license_cli.run(f"open_source_license={identifier}", spdx=SPDX_LICENSES)
+
+    assert result.exit_code == 1
+    assert f"'{identifier}' is a deprecated SPDX identifier" in result.output
+    assert suggestion in result.output
+    assert license_cli.contexts == []
+
+
+def test_deprecated_license_in_cookiecutter_json_is_refused(license_cli):
+    """The default declared in cookiecutter.json is validated like a command-line value."""
+    result = license_cli.run(variables={"open_source_license": "GPL-3.0"}, spdx=SPDX_LICENSES)
+
+    assert result.exit_code == 1
+    assert "deprecated SPDX identifier" in result.output
+    assert license_cli.contexts == []
+
+
+def test_unknown_license_is_refused(license_cli):
+    """An identifier absent from the SPDX list never reaches Cookiecutter."""
+    result = license_cli.run("open_source_license=Not-A-License", spdx=SPDX_LICENSES)
+
+    assert result.exit_code == 1
+    assert "'Not-A-License' is not an SPDX license identifier" in result.output
+    assert license_cli.contexts == []
+
+
+def test_empty_license_is_refused(license_cli):
+    """An empty value is not silently replaced by the default."""
+    result = license_cli.run("open_source_license=", spdx=SPDX_LICENSES)
+
+    assert result.exit_code == 1
+    assert license_cli.contexts == []
+
+
+def test_unreachable_spdx_list_only_warns(license_cli):
+    """Offline, an unverifiable identifier is forwarded with a warning; the hook checks it later."""
+    result = license_cli.run("open_source_license=Zlib", spdx=OSError("offline"))
+
+    assert result.exit_code == 0
+    assert "could not check 'Zlib' against the SPDX license list" in result.output
+    assert license_cli.contexts == [{"open_source_license": "Zlib"}]
+
+
+@pytest.mark.parametrize("option", ["--license", "--list-licenses"])
+def test_license_options_no_longer_exist(license_cli, option):
+    """The license is chosen with open_source_license=..., never with a dedicated option."""
+    result = license_cli.run(option, "ISC")
+
+    assert result.exit_code == 2
+    assert license_cli.contexts == []

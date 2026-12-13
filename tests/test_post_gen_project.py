@@ -1,24 +1,40 @@
 """Tests for the post-generation GitHub setup flow."""
 
 import importlib.util
+import json
 import subprocess
+import urllib.request
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from cookiecutter.generate import create_env_with_context
 
+
+@pytest.fixture(autouse=True)
+def run_in_temporary_directory(monkeypatch, tmp_path):
+    """Hooks write relative to the current directory: never let a test touch the real repository."""
+    monkeypatch.chdir(tmp_path)
+
+
 HOOK_PATH = Path(__file__).parents[1] / "hooks" / "post_gen_project.py"
+GITHUB_API = "https://api.github.com"
+SPDX_RAW = "https://raw.githubusercontent.com/spdx/license-list-data/main"
+SPDX_LIST_URL = f"{SPDX_RAW}/json/licenses.json"
 
 
 def load_hook(tmp_path, **overrides):
     """Render and load the hook exactly as Cookiecutter does."""
     source = HOOK_PATH.read_text(encoding="utf-8")
     values = {
+        "full_name": "Example Owner",
         "github_repo_owner": "example-owner",
         "package_name": "example-repo",
         "project_short_description": "Example project",
         "import_name": "example_repo",
         "first_version": "0.1.0",
+        "open_source_license": "ISC",
+        "__year": "2024",
     }
     values.update(overrides)
     context = {"cookiecutter": values}
@@ -550,3 +566,261 @@ def test_all_hook_template_values_are_rendered_safely(tmp_path):
     assert hook.OWNER == values["github_repo_owner"]
     assert hook.REPO == values["package_name"]
     assert hook.IMPORT_NAME == values["import_name"]
+
+
+class FakeResponse:
+    """Minimal context manager standing in for a urllib response."""
+
+    def __init__(self, payload):
+        self._payload = payload
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_exc):
+        return False
+
+    def read(self):
+        return self._payload
+
+
+@pytest.fixture
+def sandbox(monkeypatch, tmp_path):
+    """Run hooks in an empty project directory, with every network call served from `routes`."""
+    project = tmp_path / "project"
+    project.mkdir()
+    monkeypatch.chdir(project)
+    routes = {}
+    requested = []
+
+    def fake_urlopen(request, timeout=None):
+        url = request.full_url
+        requested.append(url)
+        if url not in routes:
+            raise AssertionError(f"Unexpected network access: {url}")
+        payload = routes[url]
+        if isinstance(payload, Exception):
+            raise payload
+        if not isinstance(payload, bytes):
+            payload = (payload if isinstance(payload, str) else json.dumps(payload)).encode("utf-8")
+        return FakeResponse(payload)
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    return SimpleNamespace(
+        routes=routes,
+        requested=requested,
+        load=lambda **overrides: load_hook(tmp_path, **overrides),
+    )
+
+
+def spdx_list(*entries):
+    """Build a minimal SPDX license list payload from (id, deprecated) pairs."""
+    return {"licenses": [{"licenseId": name, "isDeprecatedLicenseId": deprecated} for name, deprecated in entries]}
+
+
+def write_mit_template(content):
+    """Create `_license/MIT.md` the way Cookiecutter renders it before the hook runs."""
+    Path("_license").mkdir()
+    Path("_license", "MIT.md").write_bytes(content)
+
+
+def test_mit_is_copied_from_the_template_without_any_network_access(sandbox):
+    """The default license comes from the rendered _license/MIT.md, so generation works offline."""
+    hook = sandbox.load(open_source_license="MIT")
+    write_mit_template(b"MIT License\r\n\r\nCopyright (c) 2031 Jane Doe\r\n\r\n\r\n")
+
+    assert hook.prepare_license() is True
+
+    assert Path(hook.LICENSE_FILE).read_bytes() == b"MIT License\n\nCopyright (c) 2031 Jane Doe\n"
+    assert not Path("_license").exists()
+    assert sandbox.requested == []
+
+
+@pytest.mark.parametrize(
+    ("spdx_id", "key"),
+    [
+        ("BSD-3-Clause", "bsd-3-clause"),
+        ("ISC", "isc"),
+        ("Apache-2.0", "apache-2.0"),
+        ("MPL-2.0", "mpl-2.0"),
+        ("GPL-3.0-or-later", "gpl-3.0"),
+        ("AGPL-3.0-or-later", "agpl-3.0"),
+    ],
+)
+def test_known_licenses_use_their_github_key_without_extra_requests(sandbox, spdx_id, key):
+    """Known identifiers map straight to a GitHub key and skip the SPDX list lookup."""
+    sandbox.routes[f"{GITHUB_API}/licenses/{key}"] = {"body": f"Text of {spdx_id}\n"}
+    hook = sandbox.load(open_source_license=spdx_id)
+
+    assert hook.prepare_license() is True
+
+    assert Path(hook.LICENSE_FILE).read_text(encoding="utf-8") == f"Text of {spdx_id}\n"
+    assert sandbox.requested == [f"{GITHUB_API}/licenses/{key}"]
+
+
+def test_download_fills_the_year_and_holder_placeholders(sandbox):
+    """GitHub's [year] and [fullname] markers are replaced with the generated values."""
+    sandbox.routes[f"{GITHUB_API}/licenses/isc"] = {
+        "body": "ISC License\n\nCopyright (c) [year], [fullname]\n\nPermission to use.\n"
+    }
+    hook = sandbox.load(open_source_license="ISC", full_name="Jane Doe", __year="2031")
+
+    assert hook.prepare_license() is True
+
+    text = Path(hook.LICENSE_FILE).read_text(encoding="utf-8")
+    assert "Copyright (c) 2031, Jane Doe" in text
+    assert "[year]" not in text
+    assert "[fullname]" not in text
+
+
+def test_downloaded_text_is_normalized_to_lf_and_one_final_newline(sandbox):
+    """CRLF line endings and extra blank lines never reach the LICENSE file."""
+    sandbox.routes[f"{GITHUB_API}/licenses/isc"] = {"body": "First\r\n\r\nSecond\r\n\r\n\r\n"}
+    hook = sandbox.load(open_source_license="ISC")
+
+    assert hook.prepare_license() is True
+
+    assert Path(hook.LICENSE_FILE).read_bytes() == b"First\n\nSecond\n"
+
+
+def test_other_licenses_are_resolved_through_the_github_list(sandbox):
+    """An identifier missing from the known table is looked up in the GitHub license list."""
+    sandbox.routes[SPDX_LIST_URL] = spdx_list(("Unlicense", False))
+    sandbox.routes[f"{GITHUB_API}/licenses?per_page=100"] = [{"key": "unlicense", "spdx_id": "Unlicense"}]
+    sandbox.routes[f"{GITHUB_API}/licenses/unlicense"] = {"body": "This is free and unencumbered software.\n"}
+    hook = sandbox.load(open_source_license="Unlicense")
+
+    assert hook.prepare_license() is True
+
+    assert Path(hook.LICENSE_FILE).read_text(encoding="utf-8") == "This is free and unencumbered software.\n"
+
+
+def test_spdx_texts_are_the_fallback_when_the_github_api_fails(sandbox, capsys):
+    """A rate-limited GitHub API falls back to the SPDX reference text."""
+    sandbox.routes[SPDX_LIST_URL] = spdx_list(("Zlib", False))
+    sandbox.routes[f"{GITHUB_API}/licenses?per_page=100"] = OSError("rate limit exceeded")
+    sandbox.routes[f"{SPDX_RAW}/text/Zlib.txt"] = (
+        "Copyright (c) <year> <copyright holders>\n\nThis software is provided as-is.\n"
+    )
+    hook = sandbox.load(open_source_license="Zlib", full_name="Jane Doe", __year="2031")
+
+    assert hook.prepare_license() is True
+
+    assert Path(hook.LICENSE_FILE).read_text(encoding="utf-8").startswith("Copyright (c) 2031 Jane Doe\n")
+    output = capsys.readouterr().out
+    assert "trying the SPDX list" in output
+    assert "downloaded from the SPDX license list" in output
+
+
+def test_selected_license_replaces_the_template_license_file(sandbox):
+    """The selector rewrites the template's own file and never creates a second license file."""
+    hook = sandbox.load(open_source_license="ISC")
+    Path(hook.LICENSE_FILE).write_text("Stale template text\n", encoding="utf-8")
+    sandbox.routes[f"{GITHUB_API}/licenses/isc"] = {"body": "ISC License\n"}
+
+    assert hook.prepare_license() is True
+
+    assert Path(hook.LICENSE_FILE).read_text(encoding="utf-8") == "ISC License\n"
+    assert sorted(path.name for path in Path.cwd().iterdir()) == [hook.LICENSE_FILE]
+
+
+@pytest.mark.parametrize("license_id", ["MIT", "ISC"])
+def test_a_template_repository_is_never_modified(sandbox, capsys, license_id):
+    """Running the hook next to cookiecutter.json leaves every file untouched, even on failure."""
+    hook = sandbox.load(open_source_license=license_id)
+    Path("cookiecutter.json").write_text("{}", encoding="utf-8")
+    Path(hook.LICENSE_FILE).write_text("The repository's own license\n", encoding="utf-8")
+    Path("_license").mkdir()
+    Path("_license", "MIT.md").write_text("MIT License\n", encoding="utf-8")
+
+    assert hook.prepare_license() is False
+
+    assert Path(hook.LICENSE_FILE).read_text(encoding="utf-8") == "The repository's own license\n"
+    assert Path("_license", "MIT.md").exists()
+    assert sandbox.requested == []
+    assert "not a generated project" in capsys.readouterr().out
+
+
+def test_failure_removes_the_stale_template_license_file(sandbox, capsys):
+    """A failed download never leaves a file that describes the wrong license."""
+    hook = sandbox.load(open_source_license="Apache-2.0")
+    Path(hook.LICENSE_FILE).write_text("Stale MIT text\n", encoding="utf-8")
+    sandbox.routes[f"{GITHUB_API}/licenses/apache-2.0"] = OSError("offline")
+    sandbox.routes[SPDX_LIST_URL] = OSError("offline")
+
+    assert hook.prepare_license() is False
+
+    assert not Path(hook.LICENSE_FILE).exists()
+    assert "was removed" in capsys.readouterr().out
+
+
+def test_placeholders_are_only_filled_in_the_first_lines(sandbox):
+    """The legal body, such as the GPL appendix, is never rewritten."""
+    hook = sandbox.load(full_name="Jane Doe", __year="2031")
+    head = "Copyright (c) <year> <owner>\n"
+    body = "\n".join(["filler"] * 6) + "\nCopyright (C) <year> <name of author>\n"
+
+    result = hook.fill_copyright_line(head + body)
+
+    assert result.startswith("Copyright (c) 2031 Jane Doe\n")
+    assert result.endswith("Copyright (C) <year> <name of author>\n")
+
+
+def test_deprecated_identifier_is_refused_without_writing_a_license(sandbox, capsys):
+    """A deprecated SPDX identifier stops before any license text is downloaded."""
+    sandbox.routes[SPDX_LIST_URL] = spdx_list(("GPL-3.0", True), ("GPL-3.0-only", False))
+    hook = sandbox.load(open_source_license="GPL-3.0")
+
+    assert hook.prepare_license() is False
+
+    assert not Path(hook.LICENSE_FILE).exists()
+    assert sandbox.requested == [SPDX_LIST_URL]
+    assert "deprecated SPDX identifier" in capsys.readouterr().out
+
+
+def test_unknown_identifier_is_refused(sandbox, capsys):
+    """An identifier absent from the SPDX list does not create a LICENSE file."""
+    sandbox.routes[SPDX_LIST_URL] = spdx_list(("MIT", False))
+    hook = sandbox.load(open_source_license="Not-A-License")
+
+    assert hook.prepare_license() is False
+
+    assert not Path(hook.LICENSE_FILE).exists()
+    assert "not in the SPDX license list" in capsys.readouterr().out
+
+
+def test_download_failure_is_reported_and_writes_no_license(sandbox, capsys):
+    """Offline generation of a downloaded license reports the problem clearly."""
+    sandbox.routes[f"{GITHUB_API}/licenses/apache-2.0"] = OSError("offline")
+    sandbox.routes[SPDX_LIST_URL] = OSError("offline")
+    hook = sandbox.load(open_source_license="Apache-2.0")
+
+    assert hook.prepare_license() is False
+
+    assert not Path(hook.LICENSE_FILE).exists()
+    output = capsys.readouterr().out
+    assert "Could not get the Apache-2.0 license text" in output
+    assert "network connection" in output
+
+
+def test_main_stops_before_git_and_github_when_the_license_fails(sandbox, monkeypatch, capsys):
+    """No Git or GitHub command runs when the LICENSE file cannot be created."""
+    sandbox.routes[SPDX_LIST_URL] = spdx_list(("GPL-3.0", True))
+    hook = sandbox.load(open_source_license="GPL-3.0")
+
+    def fail_run_command(*command):
+        raise AssertionError(f"Unexpected command: {command}")
+
+    monkeypatch.setattr(hook, "run_command", fail_run_command)
+
+    assert hook.main() == 1
+    assert "LICENSE file could not be created" in capsys.readouterr().out
+
+
+def test_full_name_is_rendered_as_a_safe_string_literal(sandbox):
+    """Quotes, backslashes, and newlines in the name cannot corrupt the rendered hook."""
+    name = 'Jane "J" \\ Doe\nnext'
+
+    hook = sandbox.load(full_name=name)
+
+    assert hook.FULL_NAME == name
