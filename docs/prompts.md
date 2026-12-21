@@ -71,7 +71,8 @@ uvx pypkg-factory --no-input --github private \
     github_username=yourhandle \
     author_website="" \
     project_name="My Package" \
-    package_name=my-package
+    package_name=my-package \
+    open_source_license="MIT"
 ```
 
 `--github public` also enables Pages and docs deployment. `--github private`
