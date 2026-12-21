@@ -88,6 +88,7 @@ include = [
     "src/",
     "cookiecutter.json",
     "hooks/",
+    "local_extensions/",
     "{{cookiecutter.package_name}}/",
 ]
 
@@ -97,6 +98,7 @@ packages = ["src/pypkg_factory"]
 [tool.hatch.build.targets.wheel.force-include]
 "cookiecutter.json" = "pypkg_factory/template/cookiecutter.json"
 "hooks" = "pypkg_factory/template/hooks"
+"local_extensions" = "pypkg_factory/template/local_extensions"
 "{{cookiecutter.package_name}}" = "pypkg_factory/template/{{cookiecutter.package_name}}"
 
 [tool.pytest.ini_options]

@@ -1,7 +1,8 @@
 {
+  "_extensions": ["local_extensions.git_config.GitConfigExtension"],
   "full_name": "Jane DOE",
-  "email": "jdoe@example.com",
-  "github_username": "jdoe",
+  "email": "{{ git_config('user.email', 'jdoe@example.com') }}",
+  "github_username": "{{ git_config('user.name', 'jdoe') }}",
   "github_repo_owner": "{{ cookiecutter.github_username }}",
   "project_name": "Python Boilerplate",
   "package_name": "{{ cookiecutter.project_name.replace(' ', '-') }}",
