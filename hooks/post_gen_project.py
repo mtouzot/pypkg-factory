@@ -36,7 +36,11 @@ DOCS_DEPLOYMENT_VARIABLE = "DOCS_DEPLOYMENT_ENABLED"
 GITHUB_API = "https://api.github.com"
 SPDX_RAW = "https://raw.githubusercontent.com/spdx/license-list-data/main"
 LICENSE_FILE = "LICENSE"
-LICENSE_ID = "{{ cookiecutter.open_source_license }}"
+LICENSE_ID = json.loads(
+    r"""
+{{ cookiecutter.open_source_license | tojson }}
+""".strip()
+)
 API_KEYS_LICENSES = {
     "BSD-3-Clause": "bsd-3-clause",
     "ISC": "isc",
@@ -596,21 +600,11 @@ def fill_copyright_line(text):
     return head + "".join(lines[5:])
 
 
-def resolve_license_key(spdx_id):
-    """Map an SPDX identifier to the key used by the GitHub licenses API."""
-    if spdx_id in API_KEYS_LICENSES:
-        return API_KEYS_LICENSES[spdx_id]
-
-    wanted = spdx_id.lower()
-    for item in github_api_json("licenses?per_page=100"):
-        if wanted in {str(item.get("spdx_id", "")).lower(), item.get("key")}:
-            return item["key"]
-    raise ValueError(f"{spdx_id!r} is not listed by the GitHub licenses API")
-
-
 def fetch_license_from_api(spdx_id):
-    """Download a license text from the GitHub licenses API and fill its placeholders."""
-    key = resolve_license_key(spdx_id)
+    """Download a license text from the GitHub licenses API."""
+    if spdx_id not in API_KEYS_LICENSES:
+        github_api_json("licenses?per_page=100")
+    key = API_KEYS_LICENSES.get(spdx_id, spdx_id.lower())
     body = github_api_json(f"licenses/{key}")["body"]
     if not isinstance(body, str) or not body.strip():
         raise ValueError("empty license text")
@@ -637,15 +631,19 @@ def fetch_license_from_spdx(spdx_id, entry=None):
 
 
 def fetch_license(spdx_id):
-    """Refuse deprecated identifiers, then try the GitHub licenses API and the SPDX texts."""
+    """Validate SPDX identifiers when needed, then try GitHub and SPDX."""
     entry = None
+
+    # Known GitHub identifiers do not require an SPDX lookup.
     if spdx_id not in API_KEYS_LICENSES:
         try:
             entry = spdx_license_entry(spdx_id)
-        except OSError as error:
+        except (OSError, KeyError, ValueError) as error:
             print(f"  Could not check {spdx_id} against the SPDX list ({error}).")
-    if entry is not None and entry.get("isDeprecatedLicenseId"):
-        raise ValueError(f"{spdx_id!r} is a deprecated SPDX identifier")
+            raise ValueError(f"Unknown or unavailable SPDX license: {spdx_id}") from error
+
+        if entry.get("isDeprecatedLicenseId"):
+            raise ValueError(f"{spdx_id!r} is a deprecated SPDX identifier")
 
     try:
         text = fetch_license_from_api(spdx_id)
@@ -669,10 +667,10 @@ def prepare_license():
     mit_license = Path("_license") / "MIT.md"
     try:
         try:
-            text = mit_license.read_text(encoding="utf-8") if LICENSE_ID == "MIT" else fetch_license(LICENSE_ID)
+            text = mit_license.read_text(encoding="utf-8") if LICENSE_ID.upper() == "MIT" else fetch_license(LICENSE_ID)
         except (OSError, KeyError, ValueError) as error:
             print(f"  Could not get the {LICENSE_ID} license text: {error}")
-            print("  Check the SPDX identifier and your network connection.")
+            print("  Check the SPDX identifier, your network connection and _license/MIT.md.")
             Path(LICENSE_FILE).unlink(missing_ok=True)
             print(f"  {LICENSE_FILE} was removed so that it does not describe the wrong license.")
             return False
