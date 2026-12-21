@@ -121,4 +121,4 @@ Like the projects it generates, this repository uses Git hooks managed by [prek]
 
 ## Credits
 
-PyPkg Factory is a fork of [Cookiecutter PyPackage](https://github.com/audreyfeldroy/cookiecutter-pypackage) by [Audrey M. Roy Greenfeld](https://audrey.feldroy.com/q).
+PyPkg Factory is a fork of [Cookiecutter PyPackage](https://github.com/audreyfeldroy/cookiecutter-pypackage) by [Audrey M. Roy Greenfeld](https://audrey.feldroy.com).

@@ -8,8 +8,8 @@ Usage:
     uvx pypkg-factory --github private
     uvx pypkg-factory --no-input --github private
     uvx pypkg-factory -o /path/to/output
-    uvx pypkg-factory full_name="Martin TOUZOT" github_username=mtouzot
-    uvx pypkg-factory --no-input full_name="Martin TOUZOT" email="mtouzot@example.com"
+    uvx pypkg-factory full_name="Jane DOE" github_username=jdoe
+    uvx pypkg-factory --no-input full_name="Jane DOE" email="jdoe@example.com"
 """
 
 import json
@@ -145,7 +145,7 @@ def main(
     """Generate a new Python package from the pypkg-factory template.
 
     You can pass extra key=value pairs to override template variables:
-        uvx pypkg-factory open_source_license=Apache-2.0 full_name="Martin TOUZOT"
+        uvx pypkg-factory open_source_license=Apache-2.0 full_name="Jane DOE"
     """
     template_dir = _find_template_dir()
 

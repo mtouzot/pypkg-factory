@@ -155,8 +155,8 @@ def test_extra_context_multiple_values(cookies):
     result = cookies.bake(
         extra_context={
             "package_name": "my-package",
-            "full_name": "Martin TOUZOT",
-            "email": "mtouzot@example.com",
+            "full_name": "Jane DOE",
+            "email": "jdoe@example.com",
         },
     )
     assert result.exit_code == 0
@@ -165,8 +165,8 @@ def test_extra_context_multiple_values(cookies):
     # Verify values in pyproject.toml
     content = (result.project_path / "pyproject.toml").read_text()
     assert 'name = "my-package"' in content
-    assert "Martin TOUZOT" in content
-    assert "mtouzot@example.com" in content
+    assert "Jane DOE" in content
+    assert "jdoe@example.com" in content
 
 
 def test_extra_context_with_equals_in_value(cookies):
