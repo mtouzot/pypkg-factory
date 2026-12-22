@@ -11,6 +11,8 @@ from pathlib import Path
 from typing import NamedTuple
 from urllib.parse import quote
 
+from rich.prompt import Confirm, Prompt
+
 OWNER = json.loads(
     r"""
 {{ cookiecutter.github_repo_owner | tojson }}
@@ -115,28 +117,14 @@ def command_error(result):
 
 def prompt_yes_no(message, *, default=False):
     """Prompt until the user enters an unambiguous yes or no."""
-    suffix = "[Y/n]" if default else "[y/N]"
-    while True:
-        answer = input(f"{message} {suffix}: ").strip().lower()
-        if not answer:
-            return default
-        if answer in {"y", "yes"}:
-            return True
-        if answer in {"n", "no"}:
-            return False
-        print("  Please answer yes or no.")
+    return Confirm.ask(message, default=default)
 
 
 def prompt_visibility():
     """Ask for repository visibility, defaulting safely to private."""
-    while True:
-        answer = input("Repository visibility [private/public] (private): ")
-        visibility = answer.strip().lower()
-        if not visibility:
-            return "private"
-        if visibility in {"private", "public"}:
-            return visibility
-        print("  Please enter private or public.")
+    choices = ["private", "public"]
+    default = "private"
+    return Prompt.ask("Repository visibility", choices=choices, default=default)
 
 
 def github_setup_mode():
