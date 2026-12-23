@@ -9,6 +9,31 @@ from types import SimpleNamespace
 
 import pytest
 from cookiecutter.generate import create_env_with_context
+from rich.prompt import Confirm, Prompt
+
+
+def mock_rich_prompts(monkeypatch, answers):
+    answers = iter(answers)
+
+    monkeypatch.setattr(
+        Confirm,
+        "ask",
+        lambda *args, **kwargs: next(answers).lower() in {"yes", "y"},
+    )
+
+    def fake_prompt(message, *, choices=None, default=None, **kwargs):
+        while True:
+            answer = next(answers)
+
+            if not answer:
+                answer = default
+
+            if choices is None or answer in choices:
+                return answer
+
+            print(f"Please enter one of the following: {', '.join(choices)}")
+
+    monkeypatch.setattr(Prompt, "ask", fake_prompt)
 
 
 @pytest.fixture(autouse=True)
@@ -78,7 +103,7 @@ def successful(command):
 def test_declining_setup_has_no_git_or_github_side_effects(hook, monkeypatch, capsys):
     """The default answer leaves the generated files entirely local."""
     monkeypatch.setattr(hook.os, "isatty", lambda _: True)
-    monkeypatch.setattr("builtins.input", lambda _: "")
+    monkeypatch.setattr(hook.Confirm, "ask", lambda *args, **kwargs: False)
 
     def fail_run_command(*command):
         raise AssertionError(f"Unexpected command: {command}")
@@ -93,10 +118,9 @@ def test_declining_setup_has_no_git_or_github_side_effects(hook, monkeypatch, ca
 
 def test_visibility_reprompts_and_defaults_to_private(hook, monkeypatch, capsys):
     """Invalid visibility cannot accidentally create a public repository."""
-    # "privte" is an intentional typo: it checks that an invalid visibility is re-prompted.
-    answers = iter(["yes", "privte", "", "", "yes"])
+    answers = ["yes", "privte", "", "", "yes"]
     monkeypatch.setattr(hook.os, "isatty", lambda _: True)
-    monkeypatch.setattr("builtins.input", lambda _: next(answers))
+    mock_rich_prompts(monkeypatch, answers)
     commands = []
 
     def fake_run_command(*command):
@@ -117,16 +141,16 @@ def test_visibility_reprompts_and_defaults_to_private(hook, monkeypatch, capsys)
     assert "--public" not in create_command
     assert not any(command[:2] == ("gh", "api") and command[2].endswith("/pages") for command in commands)
     output = capsys.readouterr().out
-    assert "Please enter private or public." in output
+    assert "Please enter one of the following: private, public" in output
     assert "can publish a public website from a private repository" in output
     assert "leave GitHub Pages disabled" in output
 
 
 def test_final_confirmation_cancels_before_any_write(hook, monkeypatch, capsys):
     """The plan remains read-only until the final confirmation."""
-    answers = iter(["yes", "", "", "no"])
+    answers = ["yes", "", "", "no"]
     monkeypatch.setattr(hook.os, "isatty", lambda _: True)
-    monkeypatch.setattr("builtins.input", lambda _: next(answers))
+    mock_rich_prompts(monkeypatch, answers)
     commands = []
 
     def fake_run_command(*command):
@@ -151,13 +175,15 @@ def test_empty_existing_repository_requires_separate_consent(hook, monkeypatch, 
     """An empty repository is connected only after a second explicit yes."""
     answers = iter(["yes", "yes", "", "yes"])
     prompts = []
+
     monkeypatch.setattr(hook.os, "isatty", lambda _: True)
 
-    def fake_input(prompt):
-        prompts.append(prompt)
-        return next(answers)
+    def fake_confirm(message, **kwargs):
+        prompts.append(message)
+        return next(answers).lower() in {"yes", "y"}
 
-    monkeypatch.setattr("builtins.input", fake_input)
+    monkeypatch.setattr(hook.Confirm, "ask", fake_confirm)
+
     commands = []
 
     def fake_run_command(*command):
@@ -184,7 +210,7 @@ def test_nonempty_existing_repository_is_never_modified(hook, monkeypatch, capsy
     """The automatic flow refuses to push to a nonempty repository."""
     answers = iter(["yes"])
     monkeypatch.setattr(hook.os, "isatty", lambda _: True)
-    monkeypatch.setattr("builtins.input", lambda _: next(answers))
+    mock_rich_prompts(monkeypatch, answers)
     commands = []
 
     def fake_run_command(*command):
@@ -389,7 +415,7 @@ def test_https_credential_failure_stops_before_git_or_github_writes(hook, monkey
     """A credential-helper failure does not create local or remote repository state."""
     answers = iter(["yes", "", "", "yes"])
     monkeypatch.setattr(hook.os, "isatty", lambda _: True)
-    monkeypatch.setattr("builtins.input", lambda _: next(answers))
+    mock_rich_prompts(monkeypatch, answers)
     commands = []
 
     def fake_run_command(*command):
@@ -454,7 +480,7 @@ def test_remote_settings_precede_first_push_and_push_failure_is_reported(hook, m
     """The first workflow starts configured, and a rejected push stays visible."""
     answers = iter(["yes", "", "yes", "yes"])
     monkeypatch.setattr(hook.os, "isatty", lambda _: True)
-    monkeypatch.setattr("builtins.input", lambda _: next(answers))
+    mock_rich_prompts(monkeypatch, answers)
     commands = []
 
     def fake_run_command(*command):
