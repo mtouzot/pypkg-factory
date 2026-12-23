@@ -841,7 +841,7 @@ tools = [
 requires-dist = [
     { name = "alabaster", specifier = ">=1.0.0" },
     { name = "cookiecutter", specifier = ">=2.6.0" },
-    { name = "typer", specifier = ">=0.16.0" },
+    { name = "typer", specifier = ">=0.29.3" },
     { name = "watchdog", specifier = ">=6.0.0" },
 ]
 

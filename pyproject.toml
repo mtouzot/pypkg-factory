@@ -30,7 +30,7 @@ classifiers = [
 ]
 dependencies = [
     "cookiecutter>=2.6.0",
-    "typer>=0.16.0",
+    "typer>=0.29.3",
     "alabaster>=1.0.0",
     "watchdog>=6.0.0",
 ]
