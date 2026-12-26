@@ -1,12 +1,14 @@
 {
-  "_extensions": ["local_extensions.git_config.GitConfigExtension"],
+  "_extensions": [
+    "local_extensions.git_config.GitConfigExtension"
+  ],
   "full_name": "Jane DOE",
   "email": "{{ git_config('user.email', 'jdoe@example.com') }}",
   "github_username": "{{ git_config('user.name', 'jdoe') }}",
   "github_repo_owner": "{{ cookiecutter.github_username }}",
   "project_name": "Python Boilerplate",
-  "package_name": "{{ cookiecutter.project_name.replace(' ', '-') }}",
-  "import_name": "{{ cookiecutter.package_name.lower().replace('-', '_') }}",
+  "package_name": "{{ cookiecutter.project_name | trim | lower | replace(' ', '-') }}",
+  "import_name": "{{ cookiecutter.package_name | replace('-', '_') }}",
   "project_short_description": "Python Boilerplate contains all the boilerplate you need to create a Python package.",
   "pypi_username": "{{ cookiecutter.github_username }}",
   "author_website": "https://duckduckgo.com/",
